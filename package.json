@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "postinstall": "prisma generate",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/modules/shopping/logic.test.mjs src/modules/checkout/logic.test.mjs src/modules/addresses/validation.test.mjs src/modules/shipping/logic.test.mjs src/modules/shipping/validation.test.mjs src/modules/orders/transitions.test.mjs",
