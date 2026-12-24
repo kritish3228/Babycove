@@ -14,6 +14,8 @@ import {
 } from "@/modules/products/data/storefront";
 import { formatMinorUnits } from "@/modules/products/pricing";
 import type { MarketContext } from "@/modules/markets/market-context";
+import { ProductReviews } from "@/components/reviews/product-reviews";
+import type { getProductReviewPage } from "@/modules/reviews/data";
 
 function getVariantStock(
   variant: StorefrontProductDetail["variants"][number],
@@ -48,9 +50,15 @@ function getVariantAttributes(
 export function ProductDetail({
   product,
   market,
+  reviews,
+  userId,
+  reviewNotice,
 }: {
   product: StorefrontProductDetail;
   market: MarketContext;
+  reviews: Awaited<ReturnType<typeof getProductReviewPage>>;
+  userId: string | null;
+  reviewNotice?: string;
 }) {
   const price = getStorefrontPrice(product.marketPrices, market.code);
   const effectivePrice = price
@@ -80,7 +88,8 @@ export function ProductDetail({
   const returnTo = `/products/${encodeURIComponent(product.slug)}`;
 
   return (
-    <article className="product-detail">
+    <>
+      <article className="product-detail">
       <div className="product-detail__gallery">
         {product.images.length > 0 ? (
           product.images.map((image) => (
@@ -115,6 +124,23 @@ export function ProductDetail({
         <p className="eyebrow">{product.brand || "BabyCove collection"}</p>
         <h1>{product.name}</h1>
         <p className="product-detail__sku">SKU: {product.sku}</p>
+        <a className="product-detail__rating-link" href="#reviews">
+          {reviews.summary.reviewCount > 0 ? (
+            <>
+              <span aria-label={`${reviews.summary.averageRating} out of 5 stars`}>
+                {"★".repeat(Math.round(reviews.summary.averageRating ?? 0))}
+                {"☆".repeat(5 - Math.round(reviews.summary.averageRating ?? 0))}
+              </span>
+              <strong>{reviews.summary.averageRating?.toFixed(1)}</strong>
+              <span>
+                ({reviews.summary.reviewCount}{" "}
+                {reviews.summary.reviewCount === 1 ? "review" : "reviews"})
+              </span>
+            </>
+          ) : (
+            <span>No reviews yet · Be the first to review</span>
+          )}
+        </a>
 
         <div aria-live="polite" className="product-detail__price">
           {price ? (
@@ -127,7 +153,7 @@ export function ProductDetail({
               <strong>{formatMinorUnits(price.regularAmountMinor, market.code)}</strong>
             )
           ) : (
-            <span>Pricing is not available in {market.name}.</span>
+            <span>Pricing is not currently available in NPR.</span>
           )}
         </div>
 
@@ -222,7 +248,7 @@ export function ProductDetail({
         ) : (
           <p className="storefront-notice" role="status">
             {effectivePrice === null
-              ? "This product cannot be added to your bag in this market."
+              ? "This product is not currently available to purchase."
               : "This product is currently unavailable."}
           </p>
         )}
@@ -233,6 +259,14 @@ export function ProductDetail({
           <button type="submit">Save to wishlist</button>
         </form>
       </div>
-    </article>
+      </article>
+      <ProductReviews
+        data={reviews}
+        notice={reviewNotice}
+        productId={product.id}
+        productSlug={product.slug}
+        userId={userId}
+      />
+    </>
   );
 }

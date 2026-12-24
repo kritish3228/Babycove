@@ -18,7 +18,7 @@ const notices: Record<string, string> = {
   "product-unavailable": "This product is no longer available.",
   "variant-required": "Choose a product option before adding it.",
   "invalid-variant": "That product option is unavailable.",
-  "price-unavailable": "Pricing is unavailable for this market.",
+  "price-unavailable": "Pricing is not currently available in NPR.",
   "out-of-stock": "This product is out of stock.",
   "insufficient-stock": "The requested quantity is not currently available.",
   "cart-conflict": "Your bag changed at the same time. Please try again.",
@@ -59,8 +59,8 @@ async function CartContent({
         <p className="eyebrow">Your BabyCove bag</p>
         <h1>Your bag</h1>
         <p>
-          {market.name} · {market.currency}. Stock is reserved only after you
-          place an eligible order.
+          Prices in NPR (Rs.) · Nepal delivery. Stock is reserved only after
+          you place an eligible order.
         </p>
       </header>
 

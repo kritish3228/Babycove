@@ -53,6 +53,9 @@ async function AccountDetails() {
       <p className="account-wishlist-link">
         <Link href="/account/orders">View your orders</Link>
       </p>
+      <p className="account-wishlist-link">
+        <Link href="/account/reviews">View your reviews</Link>
+      </p>
       <LogoutButton />
     </section>
   );

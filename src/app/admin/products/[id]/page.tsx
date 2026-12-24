@@ -28,20 +28,16 @@ export default async function AdminProductDetailsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const [{ id }, { notice }] = await Promise.all([params, searchParams]);
-  const [product, nepalPrice, indiaPrice] = await Promise.all([
+  const [product, nepalPrice] = await Promise.all([
     getProduct(id),
     getProductPriceForMarket(id, "NP"),
-    getProductPriceForMarket(id, "IN"),
   ]);
 
   if (!product) {
     notFound();
   }
 
-  const priceRows = [
-    { code: "NP" as const, price: nepalPrice },
-    { code: "IN" as const, price: indiaPrice },
-  ];
+  const market = markets.NP;
 
   return (
     <section className="admin-page">
@@ -108,33 +104,27 @@ export default async function AdminProductDetailsPage({
         </section>
 
         <section className="admin-panel">
-          <h2>Market prices</h2>
+          <h2>Pricing (NPR)</h2>
           <div className="admin-price-list">
-            {priceRows.map(({ code, price }) => {
-              const market = markets[code];
-
-              return (
-                <div className="admin-price-row" key={code}>
-                  <strong>
-                    {market.name} · {market.currency}
-                  </strong>
-                  {price ? (
-                    <span>
-                      {price.saleAmountMinor !== null ? (
-                        <>
-                          <s>{formatMinorUnits(price.regularAmountMinor, code)}</s>{" "}
-                          {formatMinorUnits(price.saleAmountMinor, code)}
-                        </>
-                      ) : (
-                        formatMinorUnits(price.regularAmountMinor, code)
-                      )}
-                    </span>
+            <div className="admin-price-row">
+              <strong>
+                {market.name} · {market.currency}
+              </strong>
+              {nepalPrice ? (
+                <span>
+                  {nepalPrice.saleAmountMinor !== null ? (
+                    <>
+                      <s>{formatMinorUnits(nepalPrice.regularAmountMinor, "NP")}</s>{" "}
+                      {formatMinorUnits(nepalPrice.saleAmountMinor, "NP")}
+                    </>
                   ) : (
-                    <span>Price not configured</span>
+                    formatMinorUnits(nepalPrice.regularAmountMinor, "NP")
                   )}
-                </div>
-              );
-            })}
+                </span>
+              ) : (
+                <span>Price not configured</span>
+              )}
+            </div>
           </div>
         </section>
       </div>
@@ -159,8 +149,7 @@ export default async function AdminProductDetailsPage({
           <div>
             <h2>Product inventory</h2>
             <p>
-              On-hand and reserved quantities are tracked independently for
-              Nepal and India.
+              On-hand and reserved quantities are tracked for Nepal.
             </p>
           </div>
         </div>

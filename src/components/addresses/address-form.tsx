@@ -1,5 +1,3 @@
-import type { MarketConfiguration } from "@/config/markets";
-
 type AddressValue = {
   fullName: string;
   phone: string | null;
@@ -18,23 +16,24 @@ type AddressFormAction = (formData: FormData) => Promise<void>;
 
 export function AddressForm({
   action,
-  market,
   address,
   returnTo,
   title,
 }: {
   action: AddressFormAction;
-  market: MarketConfiguration;
   address?: AddressValue;
   returnTo: "addresses" | "checkout";
   title: string;
 }) {
-  const isNepal = market.countryCode === "NP";
-
   return (
     <form action={action} className="address-form">
       <h2>{title}</h2>
       <input name="returnTo" type="hidden" value={returnTo} />
+      <input name="countryCode" type="hidden" value="NP" />
+      <label className="catalog-field">
+        Country
+        <input readOnly value="Nepal (NP)" />
+      </label>
       <label className="catalog-field">
         Recipient name
         <input
@@ -52,13 +51,13 @@ export function AddressForm({
           defaultValue={address?.phone ?? ""}
           maxLength={24}
           name="phone"
-          placeholder={isNepal ? "+977 98XXXXXXXX" : "+91 98XXXXXXXX"}
+          placeholder="+977 98XXXXXXXX"
           required
           type="tel"
         />
       </label>
       <label className="catalog-field">
-        {isNepal ? "Province" : "State"}
+        Province
         <input
           autoComplete="address-level1"
           defaultValue={address?.region ?? ""}
@@ -67,73 +66,36 @@ export function AddressForm({
           required
         />
       </label>
-      {isNepal ? (
-        <>
-          <label className="catalog-field">
-            District
-            <input
-              autoComplete="address-level2"
-              defaultValue={address?.district ?? ""}
-              maxLength={100}
-              name="district"
-              required
-            />
-          </label>
-          <label className="catalog-field">
-            Municipality or rural municipality
-            <input
-              defaultValue={address?.municipality ?? ""}
-              maxLength={120}
-              name="municipality"
-              required
-            />
-          </label>
-          <label className="catalog-field">
-            Ward number
-            <input
-              defaultValue={address?.wardNumber ?? ""}
-              maxLength={3}
-              min={1}
-              name="wardNumber"
-              required
-              type="number"
-            />
-          </label>
-        </>
-      ) : (
-        <>
-          <label className="catalog-field">
-            District (optional)
-            <input
-              autoComplete="address-level2"
-              defaultValue={address?.district ?? ""}
-              maxLength={100}
-              name="district"
-            />
-          </label>
-          <label className="catalog-field">
-            City
-            <input
-              autoComplete="address-level2"
-              defaultValue={address?.city ?? ""}
-              maxLength={120}
-              name="city"
-              required
-            />
-          </label>
-          <label className="catalog-field">
-            PIN code
-            <input
-              autoComplete="postal-code"
-              defaultValue={address?.postalCode ?? ""}
-              inputMode="numeric"
-              maxLength={6}
-              name="postalCode"
-              required
-            />
-          </label>
-        </>
-      )}
+      <label className="catalog-field">
+        District
+        <input
+          autoComplete="address-level2"
+          defaultValue={address?.district ?? ""}
+          maxLength={100}
+          name="district"
+          required
+        />
+      </label>
+      <label className="catalog-field">
+        Municipality or rural municipality
+        <input
+          defaultValue={address?.municipality ?? ""}
+          maxLength={120}
+          name="municipality"
+          required
+        />
+      </label>
+      <label className="catalog-field">
+        Ward number
+        <input
+          defaultValue={address?.wardNumber ?? ""}
+          maxLength={3}
+          min={1}
+          name="wardNumber"
+          required
+          type="number"
+        />
+      </label>
       <label className="catalog-field">
         Street and detailed address
         <input
@@ -153,17 +115,15 @@ export function AddressForm({
           name="line2"
         />
       </label>
-      {isNepal ? (
-        <label className="catalog-field">
-          Postal code (optional)
-          <input
-            autoComplete="postal-code"
-            defaultValue={address?.postalCode ?? ""}
-            maxLength={20}
-            name="postalCode"
-          />
-        </label>
-      ) : null}
+      <label className="catalog-field">
+        Postal code (optional)
+        <input
+          autoComplete="postal-code"
+          defaultValue={address?.postalCode ?? ""}
+          maxLength={20}
+          name="postalCode"
+        />
+      </label>
       <label className="catalog-field">
         Delivery instructions (optional)
         <textarea

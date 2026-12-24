@@ -61,3 +61,11 @@ test("requires a district for municipality-specific zones", () => {
 
   assert.equal(result.success, false);
 });
+
+test("rejects India market code for shipping zones", () => {
+  const result = parseShippingZoneForm(
+    makeZoneForm({ marketCode: "IN" }),
+  );
+
+  assert.equal(result.success, false);
+});

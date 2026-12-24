@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import type { MarketCode } from "@/config/markets";
 import { requireAdmin } from "@/lib/auth-guard";
 import { getDb } from "@/lib/db";
 import { marketCodeSchema } from "@/lib/validations/market";
@@ -50,7 +51,7 @@ async function applyReservationTransition(
     variantId: string | null;
     quantity: number;
   }>,
-  marketCode: "NP" | "IN",
+  marketCode: MarketCode,
   kind: "RELEASE" | "FULFILLMENT",
 ) {
   const quantities = new Map<
@@ -256,12 +257,17 @@ export async function transitionOrderStatus(
           update.data.status === "CANCELLED" ||
           update.data.status === "SHIPPED"
         ) {
+          const parsedOrderMarket = marketCodeSchema.safeParse(order.marketCode);
+          if (!parsedOrderMarket.success) {
+            throw new OrderActionError("invalid-transition");
+          }
+
           await applyReservationTransition(
             transaction,
             validOrderId.data,
             admin.id,
             order.items,
-            marketCodeSchema.parse(order.marketCode),
+            parsedOrderMarket.data,
             update.data.status === "CANCELLED" ? "RELEASE" : "FULFILLMENT",
           );
         }

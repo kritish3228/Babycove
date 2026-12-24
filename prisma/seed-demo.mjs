@@ -84,23 +84,22 @@ const products = [
     categorySlug: "demo-baby-bath-hygiene",
     shortDescription: "A sample gentle wash for the demo catalogue.",
     description:
-      "Demo-only catalogue item. This fictional product is included to test browsing, variants, market pricing, and stock display.",
+      "Demo-only catalogue item. This fictional product is included to test browsing, variants, NPR pricing, and stock display.",
     pricesMinor: {
       NP: { amountMinor: 48_000, saleAmountMinor: 44_000 },
-      IN: { amountMinor: 32_000, saleAmountMinor: null },
     },
     variants: [
       {
         sku: "BC-DEMO-BW-250",
         name: "250 ml",
         attributes: { size: "250 ml" },
-        inventoryByMarket: { NP: 28, IN: 34 },
+        inventoryByMarket: { NP: 28 },
       },
       {
         sku: "BC-DEMO-BW-500",
         name: "500 ml",
         attributes: { size: "500 ml" },
-        inventoryByMarket: { NP: 16, IN: 20 },
+        inventoryByMarket: { NP: 16 },
       },
     ],
   },
@@ -111,23 +110,22 @@ const products = [
     categorySlug: "demo-baby-skin",
     shortDescription: "A sample lotion with two size options.",
     description:
-      "Demo-only catalogue item. Use the size options to test variant selection and market-specific inventory.",
+      "Demo-only catalogue item. Use the size options to test variant selection and Nepal inventory.",
     pricesMinor: {
       NP: { amountMinor: 62_000, saleAmountMinor: null },
-      IN: { amountMinor: 41_500, saleAmountMinor: 37_500 },
     },
     variants: [
       {
         sku: "BC-DEMO-LOTION-100",
         name: "100 ml",
         attributes: { size: "100 ml" },
-        inventoryByMarket: { NP: 24, IN: 30 },
+        inventoryByMarket: { NP: 24 },
       },
       {
         sku: "BC-DEMO-LOTION-200",
         name: "200 ml",
         attributes: { size: "200 ml" },
-        inventoryByMarket: { NP: 12, IN: 18 },
+        inventoryByMarket: { NP: 12 },
       },
     ],
   },
@@ -138,12 +136,11 @@ const products = [
     categorySlug: "demo-baby-skin",
     shortDescription: "A sample baby-care balm.",
     description:
-      "Demo-only fictional catalogue item for testing product details, pricing, and simple inventory.",
+      "Demo-only fictional catalogue item for testing product details, NPR pricing, and simple inventory.",
     pricesMinor: {
       NP: { amountMinor: 76_000, saleAmountMinor: 69_000 },
-      IN: { amountMinor: 52_000, saleAmountMinor: null },
     },
-    inventoryByMarket: { NP: 40, IN: 46 },
+    inventoryByMarket: { NP: 40 },
   },
   {
     sku: "BC-DEMO-FACE-CREAM",
@@ -152,12 +149,11 @@ const products = [
     categorySlug: "demo-face-care",
     shortDescription: "A sample everyday face cream.",
     description:
-      "Demo-only fictional skincare item for testing category browsing and market pricing.",
+      "Demo-only fictional skincare item for testing category browsing and NPR pricing.",
     pricesMinor: {
       NP: { amountMinor: 118_000, saleAmountMinor: null },
-      IN: { amountMinor: 79_900, saleAmountMinor: 72_000 },
     },
-    inventoryByMarket: { NP: 22, IN: 27 },
+    inventoryByMarket: { NP: 22 },
   },
   {
     sku: "BC-DEMO-TINTED-LIP-BALM",
@@ -169,20 +165,19 @@ const products = [
       "Demo-only fictional cosmetics item. The colour options exercise product variant selection.",
     pricesMinor: {
       NP: { amountMinor: 68_000, saleAmountMinor: null },
-      IN: { amountMinor: 46_000, saleAmountMinor: null },
     },
     variants: [
       {
         sku: "BC-DEMO-LIP-ROSE",
         name: "Rose",
         attributes: { color: "Rose" },
-        inventoryByMarket: { NP: 18, IN: 24 },
+        inventoryByMarket: { NP: 18 },
       },
       {
         sku: "BC-DEMO-LIP-BERRY",
         name: "Berry",
         attributes: { color: "Berry" },
-        inventoryByMarket: { NP: 14, IN: 20 },
+        inventoryByMarket: { NP: 14 },
       },
     ],
   },
@@ -196,9 +191,8 @@ const products = [
       "Demo-only fictional catalogue item for testing maternity category browsing and stock.",
     pricesMinor: {
       NP: { amountMinor: 148_000, saleAmountMinor: 135_000 },
-      IN: { amountMinor: 99_000, saleAmountMinor: null },
     },
-    inventoryByMarket: { NP: 15, IN: 19 },
+    inventoryByMarket: { NP: 15 },
   },
   {
     sku: "BC-DEMO-NURSING-PADS",
@@ -210,20 +204,19 @@ const products = [
       "Demo-only fictional postpartum accessory with pack-size variants for shopping-flow testing.",
     pricesMinor: {
       NP: { amountMinor: 88_000, saleAmountMinor: null },
-      IN: { amountMinor: 59_900, saleAmountMinor: 54_000 },
     },
     variants: [
       {
         sku: "BC-DEMO-NURSING-PADS-3",
         name: "Pack of 3 pairs",
         attributes: { packSize: "3 pairs" },
-        inventoryByMarket: { NP: 20, IN: 26 },
+        inventoryByMarket: { NP: 20 },
       },
       {
         sku: "BC-DEMO-NURSING-PADS-6",
         name: "Pack of 6 pairs",
         attributes: { packSize: "6 pairs" },
-        inventoryByMarket: { NP: 11, IN: 15 },
+        inventoryByMarket: { NP: 11 },
       },
     ],
   },

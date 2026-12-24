@@ -74,7 +74,7 @@ async function ShopCatalog({
           <p className="eyebrow">Shop BabyCove</p>
           <h1 id="shop-title">Thoughtful finds for everyday care</h1>
           <p>
-            Prices and availability for {market.name} · {market.currency}.
+            Prices in NPR (Rs.) and availability for Nepal.
           </p>
         </div>
         <p className="catalog-result-count" aria-live="polite">

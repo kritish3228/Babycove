@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import { markets } from "@/config/markets";
-
 export function StoreFooter() {
   return (
     <footer className="site-footer">
@@ -18,20 +16,18 @@ export function StoreFooter() {
             <span>BabyCove</span>
           </Link>
           <p className="site-footer__tagline">
-            Thoughtful care for little ones and you.
+            Thoughtful care for little ones and you across Nepal.
           </p>
         </div>
         <div className="site-footer__markets">
-          <p>Supported shopping markets</p>
+          <p>Nepal store</p>
           <ul>
-            {Object.values(markets).map((market) => (
-              <li key={market.countryCode}>
-                {market.name} <span>·</span> {market.currency}
-              </li>
-            ))}
+            <li>
+              Nepal <span>·</span> NPR (Rs.) <span>·</span> Cash on Delivery
+            </li>
           </ul>
         </div>
-        <p className="site-footer__copyright">© BabyCove</p>
+        <p className="site-footer__copyright">© BabyCove Nepal</p>
       </div>
     </footer>
   );

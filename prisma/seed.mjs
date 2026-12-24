@@ -28,22 +28,6 @@ try {
     },
   });
 
-  await prisma.market.upsert({
-    where: { code: "IN" },
-    create: {
-      code: "IN",
-      currency: "INR",
-      locale: "en-IN",
-      phonePrefix: "+91",
-    },
-    update: {
-      currency: "INR",
-      locale: "en-IN",
-      phonePrefix: "+91",
-      isActive: true,
-    },
-  });
-
   const categories = [
     ["baby-care", "Baby Care", "Everyday care and essentials for babies."],
     ["baby-clothing", "Baby Clothing", "Clothing and accessories for babies."],

@@ -4,8 +4,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import type { MarketCode } from "@/config/markets";
-import { markets } from "@/config/markets";
+import { DEFAULT_MARKET_CODE, NEPAL_COUNTRY_CODE } from "@/config/markets";
 import { requireUser } from "@/lib/auth-guard";
 import { getDb } from "@/lib/db";
 import { getMarketCodeForCountryCode } from "@/modules/addresses/logic";
@@ -14,10 +13,12 @@ import {
   addressIdSchema,
   parseAddressInput,
 } from "@/modules/addresses/validation";
-import { getSelectedMarketCode } from "@/modules/markets/market-context";
 
 function addressInput(formData: FormData) {
+  const rawCountryCode = formData.get("countryCode");
+
   return {
+    countryCode: rawCountryCode === null ? undefined : rawCountryCode,
     fullName: formData.get("fullName"),
     phone: formData.get("phone"),
     region: formData.get("region"),
@@ -44,6 +45,22 @@ function redirectToAddressResult(
   redirect(`/account/addresses?notice=${notice}`);
 }
 
+function redirectAfterAddressDelete(
+  returnTo: "addresses" | "checkout",
+  notice: string,
+  selectedAddressId: string | null,
+): never {
+  if (returnTo === "checkout") {
+    const params = new URLSearchParams({ notice });
+    if (selectedAddressId) {
+      params.set("addressId", selectedAddressId);
+    }
+    redirect(`/checkout?${params.toString()}`);
+  }
+
+  redirect(`/account/addresses?notice=${notice}`);
+}
+
 export async function saveAddress(
   addressId: string | null,
   formData: FormData,
@@ -55,7 +72,6 @@ export async function saveAddress(
     redirect("/account/addresses?notice=invalid-address");
   }
 
-  let marketCode: MarketCode;
   let existingAddressId: string | null = null;
 
   if (addressId !== null) {
@@ -78,18 +94,17 @@ export async function saveAddress(
       redirect("/account/addresses?notice=address-market-invalid");
     }
 
-    marketCode = existingMarketCode;
     existingAddressId = existing.id;
-  } else {
-    marketCode = await getSelectedMarketCode();
   }
 
-  const parsedAddress = parseAddressInput(addressInput(formData), marketCode);
+  const parsedAddress = parseAddressInput(
+    addressInput(formData),
+    DEFAULT_MARKET_CODE,
+  );
   if (!parsedAddress.success) {
     redirect("/account/addresses?notice=invalid-address");
   }
 
-  const countryCode = markets[marketCode].countryCode;
   const data = {
     fullName: parsedAddress.data.fullName,
     phone: parsedAddress.data.phone,
@@ -98,7 +113,7 @@ export async function saveAddress(
     city: parsedAddress.data.city,
     region: parsedAddress.data.region,
     postalCode: parsedAddress.data.postalCode,
-    countryCode,
+    countryCode: NEPAL_COUNTRY_CODE,
     district: parsedAddress.data.district,
     municipality: parsedAddress.data.municipality,
     wardNumber: parsedAddress.data.wardNumber,
@@ -117,7 +132,6 @@ export async function saveAddress(
           data: { ...data, userId: user.id },
           select: { id: true },
         });
-
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2025") {
@@ -134,5 +148,69 @@ export async function saveAddress(
     returnTo.data,
     saved.id,
     existingAddressId ? "address-updated" : "address-saved",
+  );
+}
+
+export async function deleteAddress(
+  addressId: string,
+  formData: FormData,
+) {
+  const user = await requireUser();
+  const returnTo = addressFormReturnSchema.safeParse(formData.get("returnTo"));
+  const parsedId = addressIdSchema.safeParse(addressId);
+  const selectedAddressValue = formData.get("selectedAddressId");
+  const parsedSelectedAddressId =
+    selectedAddressValue === null || selectedAddressValue === ""
+      ? null
+      : addressIdSchema.safeParse(selectedAddressValue);
+
+  if (
+    !returnTo.success ||
+    !parsedId.success ||
+    (parsedSelectedAddressId !== null && !parsedSelectedAddressId.success)
+  ) {
+    redirect("/account/addresses?notice=invalid-address");
+  }
+
+  const selectedAddressId =
+    parsedSelectedAddressId && parsedSelectedAddressId.success
+      ? parsedSelectedAddressId.data
+      : null;
+
+  let deleted: { count: number };
+  try {
+    deleted = await getDb().address.deleteMany({
+      where: { id: parsedId.data, userId: user.id },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2003"
+    ) {
+      redirectAfterAddressDelete(
+        returnTo.data,
+        "address-delete-failed",
+        selectedAddressId,
+      );
+    }
+
+    throw error;
+  }
+
+  revalidatePath("/account/addresses");
+  revalidatePath("/checkout");
+
+  if (deleted.count !== 1) {
+    redirectAfterAddressDelete(
+      returnTo.data,
+      "address-not-found",
+      selectedAddressId,
+    );
+  }
+
+  redirectAfterAddressDelete(
+    returnTo.data,
+    "address-deleted",
+    selectedAddressId === parsedId.data ? parsedId.data : selectedAddressId,
   );
 }

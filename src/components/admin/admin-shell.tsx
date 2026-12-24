@@ -15,6 +15,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Link href="/admin/products">Products</Link>
           <Link href="/admin/categories">Categories</Link>
           <Link href="/admin/orders">Orders</Link>
+          <Link href="/admin/reviews">Reviews</Link>
           <Link href="/admin/shipping">Shipping</Link>
           <Link href="/">View store</Link>
         </nav>

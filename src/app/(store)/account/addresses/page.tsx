@@ -3,24 +3,26 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { AddressForm } from "@/components/addresses/address-form";
+import { DeleteAddressForm } from "@/components/addresses/delete-address-form";
 import { getMarketCodeForCountryCode } from "@/modules/addresses/logic";
 import { getCustomerAddresses } from "@/modules/addresses/data";
-import { saveAddress } from "@/modules/addresses/actions";
+import { deleteAddress, saveAddress } from "@/modules/addresses/actions";
+import { addressIdSchema } from "@/modules/addresses/validation";
 import { requireUser } from "@/lib/auth-guard";
-import { getSelectedMarketCode } from "@/modules/markets/market-context";
-import { markets } from "@/config/markets";
 
 export const metadata: Metadata = {
   title: "Delivery addresses",
-  description: "Manage your BabyCove delivery addresses.",
+  description: "Manage your Nepal delivery addresses for BabyCove.",
 };
 
 const notices: Record<string, string> = {
   "address-saved": "Your address has been saved.",
   "address-updated": "Your address has been updated.",
-  "invalid-address": "Check the address details and try again.",
+  "address-deleted": "Your address has been deleted.",
+  "address-delete-failed": "The address could not be deleted. Try again.",
+  "invalid-address": "Check the Nepal address details and try again.",
   "address-not-found": "That address could not be found.",
-  "address-market-invalid": "That address is not configured for a supported market.",
+  "address-market-invalid": "Only Nepal (NP) delivery addresses are supported.",
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -44,15 +46,18 @@ async function AddressContent({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const [user, marketCode, params] = await Promise.all([
+  const [user, params] = await Promise.all([
     requireUser(),
-    getSelectedMarketCode(),
     searchParams,
   ]);
-  const [addresses] = await Promise.all([getCustomerAddresses(user.id)]);
+  const addresses = await getCustomerAddresses(user.id);
   const notice =
     typeof params.notice === "string" ? notices[params.notice] : undefined;
   const returnTo = params.returnTo === "checkout" ? "checkout" : "addresses";
+  const parsedSelectedAddressId = addressIdSchema.safeParse(params.addressId);
+  const selectedAddressId = parsedSelectedAddressId.success
+    ? parsedSelectedAddressId.data
+    : null;
   const createAction = saveAddress.bind(null, null);
 
   return (
@@ -61,7 +66,7 @@ async function AddressContent({
       <div className="order-page-heading">
         <div>
           <h1>Delivery addresses</h1>
-          <p>Addresses are saved to your account and validated for their market.</p>
+          <p>BabyCove delivers exclusively within configured areas of Nepal.</p>
         </div>
         <Link className="text-button" href="/account">
           Back to account
@@ -82,7 +87,15 @@ async function AddressContent({
               return (
                 <article className="address-card" key={address.id}>
                   <h2>{address.fullName}</h2>
-                  <p>This saved address uses an unsupported market.</p>
+                  <p>
+                    This saved address is outside Nepal and can no longer be
+                    used for checkout.
+                  </p>
+                  <DeleteAddressForm
+                    action={deleteAddress.bind(null, address.id)}
+                    returnTo={returnTo}
+                    selectedAddressId={selectedAddressId}
+                  />
                 </article>
               );
             }
@@ -91,16 +104,18 @@ async function AddressContent({
               <details className="address-card" key={address.id}>
                 <summary>
                   <strong>{address.fullName}</strong>
-                  <span>
-                    {markets[addressMarketCode].name} · {address.city}
-                  </span>
+                  <span>Nepal · {address.city}</span>
                 </summary>
                 <AddressForm
                   action={saveAddress.bind(null, address.id)}
                   address={address}
-                  market={markets[addressMarketCode]}
-                  returnTo="addresses"
+                  returnTo={returnTo}
                   title="Edit address"
+                />
+                <DeleteAddressForm
+                  action={deleteAddress.bind(null, address.id)}
+                  returnTo={returnTo}
+                  selectedAddressId={selectedAddressId}
                 />
               </details>
             );
@@ -108,14 +123,13 @@ async function AddressContent({
         </div>
       ) : (
         <p className="catalog-empty">
-          No saved addresses yet. Add one to continue to checkout.
+          No saved addresses yet. Add a Nepal delivery address to continue to checkout.
         </p>
       )}
       <AddressForm
         action={createAction}
-        market={markets[marketCode]}
         returnTo={returnTo}
-        title={`Add a ${markets[marketCode].name} address`}
+        title="Add a Nepal address"
       />
       {returnTo === "checkout" ? (
         <p>

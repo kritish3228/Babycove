@@ -1,14 +1,13 @@
 import type { OrderItem } from "@prisma/client";
 
-import type { MarketCode } from "@/config/markets";
-import { formatMinorUnits } from "@/modules/products/pricing";
+import { formatHistoricalOrderAmount } from "@/modules/products/pricing";
 
 export function OrderItems({
   items,
-  marketCode,
+  currency,
 }: {
   items: OrderItem[];
-  marketCode: MarketCode;
+  currency: string;
 }) {
   return (
     <ul className="order-items">
@@ -26,11 +25,16 @@ export function OrderItems({
             {item.discountAmountMinor > 0 ? (
               <span>
                 Discount:{" "}
-                {formatMinorUnits(item.discountAmountMinor, marketCode)}
+                {formatHistoricalOrderAmount(
+                  item.discountAmountMinor,
+                  currency,
+                )}
               </span>
             ) : null}
           </div>
-          <strong>{formatMinorUnits(item.lineTotalMinor, marketCode)}</strong>
+          <strong>
+            {formatHistoricalOrderAmount(item.lineTotalMinor, currency)}
+          </strong>
         </li>
       ))}
     </ul>

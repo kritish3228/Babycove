@@ -4,12 +4,11 @@ import { ProductStatus } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
 import { io } from "next/cache";
 
-import type { MarketCode } from "@/config/markets";
-import { markets } from "@/config/markets";
+import { DEFAULT_MARKET_CODE, markets, type MarketCode } from "@/config/markets";
 import { getDb } from "@/lib/db";
 import { getMarketPriceForDisplay } from "@/modules/products/pricing";
 
-export type ProductSort = "name" | "createdAt" | "price-np" | "price-in";
+export type ProductSort = "name" | "createdAt" | "price-np";
 
 export type ProductFilters = {
   query?: string;
@@ -21,21 +20,26 @@ export type ProductFilters = {
 
 const productListInclude = {
   category: { select: { id: true, name: true, slug: true } },
-  marketPrices: true,
+  marketPrices: {
+    where: { marketCode: DEFAULT_MARKET_CODE },
+  },
   inventories: {
-    where: { variantId: null },
+    where: { variantId: null, marketCode: DEFAULT_MARKET_CODE },
     include: { market: { select: { currency: true } } },
   },
 } satisfies Prisma.ProductInclude;
 
 const productDetailInclude = {
   category: { include: { parent: { select: { name: true } } } },
-  marketPrices: true,
+  marketPrices: {
+    where: { marketCode: DEFAULT_MARKET_CODE },
+  },
   images: { orderBy: { sortOrder: "asc" } },
   variants: {
     orderBy: { sku: "asc" },
     include: {
       inventories: {
+        where: { marketCode: DEFAULT_MARKET_CODE },
         include: {
           market: { select: { currency: true } },
           adjustments: {
@@ -50,7 +54,7 @@ const productDetailInclude = {
     },
   },
   inventories: {
-    where: { variantId: null },
+    where: { variantId: null, marketCode: DEFAULT_MARKET_CODE },
     include: {
       market: { select: { currency: true } },
       adjustments: {
@@ -92,8 +96,8 @@ export async function getProducts(filters: ProductFilters) {
         : { createdAt: "desc" },
   });
 
-  if (filters.sort === "price-np" || filters.sort === "price-in") {
-    const marketCode: MarketCode = filters.sort === "price-np" ? "NP" : "IN";
+  if (filters.sort === "price-np") {
+    const marketCode: MarketCode = DEFAULT_MARKET_CODE;
     const multiplier = filters.direction === "asc" ? 1 : -1;
 
     products.sort((left, right) => {

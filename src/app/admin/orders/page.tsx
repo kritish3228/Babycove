@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AdminNotice } from "@/components/admin/admin-notice";
-import { markets } from "@/config/markets";
-import { marketCodeSchema } from "@/lib/validations/market";
-import { formatMinorUnits } from "@/modules/products/pricing";
+import { NEPAL_LOCALE, NEPAL_TIMEZONE } from "@/config/markets";
+import { formatHistoricalOrderAmount } from "@/modules/products/pricing";
 import { getAdminOrders } from "@/modules/orders/data";
 import { orderSearchSchema, orderStatusSchema } from "@/modules/orders/validation";
 
@@ -35,8 +34,6 @@ export default async function AdminOrdersPage({
     q: typeof search.q === "string" ? search.q : undefined,
     status:
       typeof search.status === "string" ? search.status : undefined,
-    marketCode:
-      typeof search.marketCode === "string" ? search.marketCode : undefined,
     paymentStatus:
       typeof search.paymentStatus === "string"
         ? search.paymentStatus
@@ -82,17 +79,6 @@ export default async function AdminOrdersPage({
           </select>
         </label>
         <label className="admin-field">
-          Market
-          <select defaultValue={filters.marketCode ?? ""} name="marketCode">
-            <option value="">All markets</option>
-            {Object.entries(markets).map(([code, market]) => (
-              <option key={code} value={code}>
-                {market.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="admin-field">
           Payment status
           <select defaultValue={filters.paymentStatus ?? ""} name="paymentStatus">
             <option value="">All payment states</option>
@@ -119,7 +105,7 @@ export default async function AdminOrdersPage({
               <tr>
                 <th scope="col">Order</th>
                 <th scope="col">Customer</th>
-                <th scope="col">Market</th>
+                <th scope="col">Currency</th>
                 <th scope="col">Total</th>
                 <th scope="col">Fulfillment</th>
                 <th scope="col">Payment</th>
@@ -129,7 +115,6 @@ export default async function AdminOrdersPage({
             </thead>
             <tbody>
               {orders.map((order) => {
-                const marketCode = marketCodeSchema.parse(order.marketCode);
                 const payment = order.payments[0];
                 return (
                   <tr key={order.id}>
@@ -143,11 +128,20 @@ export default async function AdminOrdersPage({
                       {order.user.name ?? "Customer"}
                       <span className="admin-table-subtext">{order.user.email}</span>
                     </td>
-                    <td>{order.market.code} · {order.market.currency}</td>
-                    <td>{formatMinorUnits(order.totalAmountMinor, marketCode)}</td>
+                    <td>{order.currency}</td>
+                    <td>
+                      {formatHistoricalOrderAmount(
+                        order.totalAmountMinor,
+                        order.currency,
+                      )}
+                    </td>
                     <td>{statusLabels[order.status] ?? order.status}</td>
                     <td>{payment?.status ?? "Not recorded"}</td>
-                    <td>{order.createdAt.toLocaleDateString("en")}</td>
+                    <td>
+                      {order.createdAt.toLocaleDateString(NEPAL_LOCALE, {
+                        timeZone: NEPAL_TIMEZONE,
+                      })}
+                    </td>
                     <td>
                       <Link
                         className="admin-table-action"

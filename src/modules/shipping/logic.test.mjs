@@ -62,3 +62,40 @@ test("more-specific unavailable zones override a broader available zone", () => 
   assert.equal(getShippingAvailability(provinceZone, "NPR").available, true);
   assert.throws(() => getShippingAvailability(provinceZone, "INR"));
 });
+
+test("matches the configured Birgunj zone exactly without accepting region typos or variants", () => {
+  const birgunjZone = {
+    ...provinceZone,
+    slug: "np-madhesh-parsa-birgunj",
+    name: "Birgunj, Parsa, Madhesh",
+    region: "Madhesh",
+    district: "Parsa",
+    municipality: "Birgunj",
+    feeAmountMinor: 10000,
+  };
+
+  assert.equal(
+    findMostSpecificShippingZone([birgunjZone], {
+      region: "Madhesh",
+      district: "Parsa",
+      municipality: "Birgunj",
+    })?.slug,
+    birgunjZone.slug,
+  );
+  assert.equal(
+    findMostSpecificShippingZone([birgunjZone], {
+      region: "madesh",
+      district: "Parsa",
+      municipality: "Birgunj",
+    }),
+    null,
+  );
+  assert.equal(
+    findMostSpecificShippingZone([birgunjZone], {
+      region: "Madhesh Province",
+      district: "Parsa",
+      municipality: "Birgunj",
+    }),
+    null,
+  );
+});

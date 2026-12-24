@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { AdminNotice } from "@/components/admin/admin-notice";
 import { OrderDetailView } from "@/components/orders/order-detail-view";
+import { NEPAL_LOCALE, NEPAL_TIMEZONE } from "@/config/markets";
 import { collectCodPayment, transitionOrderStatus } from "@/modules/orders/actions";
 import { getAdminOrder } from "@/modules/orders/data";
 import { canTransitionOrderStatus } from "@/modules/orders/transitions";
@@ -91,9 +92,10 @@ export default async function AdminOrderPage({
               {latestPayment?.collectedAt ? (
                 <p>
                   Collected at{" "}
-                  {latestPayment.collectedAt.toLocaleString("en", {
+                  {latestPayment.collectedAt.toLocaleString(NEPAL_LOCALE, {
                     dateStyle: "medium",
                     timeStyle: "short",
+                    timeZone: NEPAL_TIMEZONE,
                   })}
                   {latestPayment.collectedBy
                     ? ` by ${latestPayment.collectedBy.name ?? latestPayment.collectedBy.email}`
@@ -146,9 +148,10 @@ export default async function AdminOrderPage({
                       ? event.actor.name ?? event.actor.email
                       : "System"}{" "}
                   ·{" "}
-                  {event.createdAt.toLocaleString("en", {
+                  {event.createdAt.toLocaleString(NEPAL_LOCALE, {
                     dateStyle: "medium",
                     timeStyle: "short",
+                    timeZone: NEPAL_TIMEZONE,
                   })}
                 </span>
               </li>

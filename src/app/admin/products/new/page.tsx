@@ -26,7 +26,7 @@ export default async function NewProductPage({
         <div>
           <p className="admin-eyebrow">Catalogue</p>
           <h1>Add product</h1>
-          <p>Create product information and independent market prices.</p>
+          <p>Create product information and NPR pricing for Nepal.</p>
         </div>
       </div>
       <AdminNotice notice={notice} />

@@ -38,9 +38,7 @@ export default async function AdminProductsPage({
       ? search.status
       : undefined;
   const sort: ProductSort =
-    search.sort === "name" ||
-    search.sort === "price-np" ||
-    search.sort === "price-in"
+    search.sort === "name" || search.sort === "price-np"
       ? search.sort
       : "createdAt";
   const direction = search.direction === "asc" ? "asc" : "desc";
@@ -100,8 +98,7 @@ export default async function AdminProductsPage({
           <select defaultValue={sort} name="sort">
             <option value="createdAt">Creation date</option>
             <option value="name">Name</option>
-            <option value="price-np">Nepal price (NPR)</option>
-            <option value="price-in">India price (INR)</option>
+            <option value="price-np">Price (NPR)</option>
           </select>
         </label>
         <label className="admin-field">
@@ -128,8 +125,7 @@ export default async function AdminProductsPage({
               <tr>
                 <th scope="col">Product</th>
                 <th scope="col">Category</th>
-                <th scope="col">Nepal</th>
-                <th scope="col">India</th>
+                <th scope="col">Price (NPR)</th>
                 <th scope="col">Stock</th>
                 <th scope="col">Status</th>
                 <th scope="col">Created</th>
@@ -142,9 +138,8 @@ export default async function AdminProductsPage({
                   product.marketPrices.find((price) => price.marketCode === "NP") ?? null,
                   "NP",
                 );
-                const inPrice = getMarketPriceForDisplay(
-                  product.marketPrices.find((price) => price.marketCode === "IN") ?? null,
-                  "IN",
+                const npInventory = product.inventories.find(
+                  (inventory) => inventory.marketCode === "NP",
                 );
 
                 return (
@@ -170,20 +165,9 @@ export default async function AdminProductsPage({
                         : "Not set"}
                     </td>
                     <td>
-                      {inPrice
-                        ? formatMinorUnits(
-                            inPrice.saleAmountMinor ?? inPrice.regularAmountMinor,
-                            "IN",
-                          )
+                      {npInventory
+                        ? npInventory.quantity - npInventory.reservedQuantity
                         : "Not set"}
-                    </td>
-                    <td>
-                      {product.inventories
-                        .map(
-                          (inventory) =>
-                            `${inventory.marketCode}: ${inventory.quantity - inventory.reservedQuantity}`,
-                        )
-                        .join(" · ") || "Not set"}
                     </td>
                     <td>
                       <span

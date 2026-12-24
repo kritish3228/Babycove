@@ -1,10 +1,10 @@
 "use server";
 
-import { Prisma, type Currency } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { markets } from "@/config/markets";
+import { DEFAULT_MARKET_CODE, markets } from "@/config/markets";
 import { requireAdmin } from "@/lib/auth-guard";
 import { getDb } from "@/lib/db";
 import {
@@ -20,25 +20,21 @@ class ProductActionError extends Error {
   }
 }
 
-async function assertMarketsConfigured(
+async function assertNepalMarketConfigured(
   transaction: Prisma.TransactionClient,
   requireActive = false,
 ) {
-  const configuredMarkets = await transaction.market.findMany({
-    where: { code: { in: ["NP", "IN"] } },
+  const market = await transaction.market.findUnique({
+    where: { code: DEFAULT_MARKET_CODE },
     select: { code: true, currency: true, isActive: true },
   });
 
-  for (const code of ["NP", "IN"] as const) {
-    const market = configuredMarkets.find((entry) => entry.code === code);
-
-    if (
-      !market ||
-      (requireActive && !market.isActive) ||
-      market.currency !== markets[code].currency
-    ) {
-      throw new ProductActionError("markets-not-configured");
-    }
+  if (
+    !market ||
+    (requireActive && !market.isActive) ||
+    market.currency !== markets.NP.currency
+  ) {
+    throw new ProductActionError("markets-not-configured");
   }
 }
 
@@ -99,7 +95,7 @@ export async function createProduct(formData: FormData) {
         throw new ProductActionError("invalid-category");
       }
 
-      await assertMarketsConfigured(
+      await assertNepalMarketConfigured(
         transaction,
         parsed.data.status === "ACTIVE",
       );
@@ -117,35 +113,21 @@ export async function createProduct(formData: FormData) {
         },
       });
 
-      const marketPrices: {
-        productId: string;
-        marketCode: "NP" | "IN";
-        amountMinor: number;
-        saleAmountMinor: number | null;
-        currency: Currency;
-      }[] = [
-        {
+      await transaction.marketPrice.create({
+        data: {
           productId: product.id,
-          marketCode: "NP",
+          marketCode: DEFAULT_MARKET_CODE,
           amountMinor: parsed.data.npRegularPrice,
           saleAmountMinor: parsed.data.npSalePrice,
           currency: markets.NP.currency,
         },
-        {
-          productId: product.id,
-          marketCode: "IN",
-          amountMinor: parsed.data.inRegularPrice,
-          saleAmountMinor: parsed.data.inSalePrice,
-          currency: markets.IN.currency,
-        },
-      ];
+      });
 
-      await transaction.marketPrice.createMany({ data: marketPrices });
-      await transaction.inventory.createMany({
-        data: (["NP", "IN"] as const).map((marketCode) => ({
+      await transaction.inventory.create({
+        data: {
           productId: product.id,
-          marketCode,
-        })),
+          marketCode: DEFAULT_MARKET_CODE,
+        },
       });
     });
   } catch (error) {
@@ -203,7 +185,7 @@ export async function updateProduct(productId: string, formData: FormData) {
         throw new ProductActionError("product-not-ready");
       }
 
-      await assertMarketsConfigured(
+      await assertNepalMarketConfigured(
         transaction,
         parsed.data.status === "ACTIVE",
       );
@@ -219,40 +201,25 @@ export async function updateProduct(productId: string, formData: FormData) {
           categoryId: parsed.data.categoryId,
           status: parsed.data.status,
           marketPrices: {
-            upsert: [
-              {
-                where: {
-                  productId_marketCode: { productId, marketCode: "NP" },
-                },
-                create: {
-                  marketCode: "NP",
-                  amountMinor: parsed.data.npRegularPrice,
-                  saleAmountMinor: parsed.data.npSalePrice,
-                  currency: markets.NP.currency,
-                },
-                update: {
-                  amountMinor: parsed.data.npRegularPrice,
-                  saleAmountMinor: parsed.data.npSalePrice,
-                  currency: markets.NP.currency,
+            upsert: {
+              where: {
+                productId_marketCode: {
+                  productId,
+                  marketCode: DEFAULT_MARKET_CODE,
                 },
               },
-              {
-                where: {
-                  productId_marketCode: { productId, marketCode: "IN" },
-                },
-                create: {
-                  marketCode: "IN",
-                  amountMinor: parsed.data.inRegularPrice,
-                  saleAmountMinor: parsed.data.inSalePrice,
-                  currency: markets.IN.currency,
-                },
-                update: {
-                  amountMinor: parsed.data.inRegularPrice,
-                  saleAmountMinor: parsed.data.inSalePrice,
-                  currency: markets.IN.currency,
-                },
+              create: {
+                marketCode: DEFAULT_MARKET_CODE,
+                amountMinor: parsed.data.npRegularPrice,
+                saleAmountMinor: parsed.data.npSalePrice,
+                currency: markets.NP.currency,
               },
-            ],
+              update: {
+                amountMinor: parsed.data.npRegularPrice,
+                saleAmountMinor: parsed.data.npSalePrice,
+                currency: markets.NP.currency,
+              },
+            },
           },
         },
       });
@@ -294,6 +261,7 @@ export async function updateProductStatus(
               },
             },
             marketPrices: {
+              where: { marketCode: DEFAULT_MARKET_CODE },
               select: {
                 marketCode: true,
                 amountMinor: true,
@@ -315,23 +283,18 @@ export async function updateProductStatus(
           throw new ProductActionError("product-not-ready");
         }
 
-        await assertMarketsConfigured(transaction, true);
+        await assertNepalMarketConfigured(transaction, true);
 
-        for (const code of ["NP", "IN"] as const) {
-          const price = product.marketPrices.find(
-            (entry) => entry.marketCode === code,
-          );
-
-          if (
-            !price ||
-            price.currency !== markets[code].currency ||
-            price.amountMinor <= 0 ||
-            (price.saleAmountMinor !== null &&
-              (price.saleAmountMinor <= 0 ||
-                price.saleAmountMinor >= price.amountMinor))
-          ) {
-            throw new ProductActionError("product-not-ready");
-          }
+        const price = product.marketPrices[0];
+        if (
+          !price ||
+          price.currency !== markets.NP.currency ||
+          price.amountMinor <= 0 ||
+          (price.saleAmountMinor !== null &&
+            (price.saleAmountMinor <= 0 ||
+              price.saleAmountMinor >= price.amountMinor))
+        ) {
+          throw new ProductActionError("product-not-ready");
         }
       }
 
@@ -463,7 +426,7 @@ export async function createProductVariant(
 
   try {
     await getDb().$transaction(async (transaction) => {
-      await assertMarketsConfigured(transaction);
+      await assertNepalMarketConfigured(transaction);
       const created = await transaction.productVariant.create({
         data: {
           ...variant.data,
@@ -471,12 +434,12 @@ export async function createProductVariant(
         },
       });
 
-      await transaction.inventory.createMany({
-        data: (["NP", "IN"] as const).map((marketCode) => ({
+      await transaction.inventory.create({
+        data: {
           productId,
           variantId: created.id,
-          marketCode,
-        })),
+          marketCode: DEFAULT_MARKET_CODE,
+        },
       });
     });
   } catch (error) {

@@ -4,9 +4,14 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { markets } from "@/config/markets";
+import { markets, type MarketCode } from "@/config/markets";
 import { requireUser } from "@/lib/auth-guard";
 import { getDb } from "@/lib/db";
+import {
+  countryCodeSchema,
+  currencySchema,
+  marketCodeSchema,
+} from "@/lib/validations/market";
 import { parseAddressInput } from "@/modules/addresses/validation";
 import { loadCheckoutCartQuote, CheckoutDataError } from "@/modules/checkout/data";
 import {
@@ -61,7 +66,7 @@ async function reserveOrderInventory(
   transaction: Prisma.TransactionClient,
   orderId: string,
   userId: string,
-  marketCode: "NP" | "IN",
+  marketCode: MarketCode,
   lines: Awaited<ReturnType<typeof loadCheckoutCartQuote>>["lines"],
 ) {
   const groupedLines = new Map<
@@ -135,6 +140,19 @@ async function reserveOrderInventory(
 
 export async function placeOrder(formData: FormData) {
   const user = await requireUser();
+  const requestedMarket = formData.get("marketCode");
+  if (requestedMarket !== null && requestedMarket !== "" && !marketCodeSchema.safeParse(requestedMarket).success) {
+    redirect("/checkout?notice=invalid-market");
+  }
+  const requestedCurrency = formData.get("currency");
+  if (requestedCurrency !== null && requestedCurrency !== "" && !currencySchema.safeParse(requestedCurrency).success) {
+    redirect("/checkout?notice=invalid-currency");
+  }
+  const requestedCountry = formData.get("countryCode");
+  if (requestedCountry !== null && requestedCountry !== "" && !countryCodeSchema.safeParse(requestedCountry).success) {
+    redirect("/checkout?notice=invalid-country");
+  }
+
   const parsed = checkoutSubmissionSchema.safeParse({
     addressId: formData.get("addressId"),
     idempotencyKey: formData.get("idempotencyKey"),

@@ -7,7 +7,7 @@ const messages: Record<string, { kind: "success" | "error"; text: string }> = {
   "image-added": { kind: "success", text: "Image added." },
   "image-updated": { kind: "success", text: "Image details updated." },
   "image-removed": { kind: "success", text: "Image removed." },
-  "variant-added": { kind: "success", text: "Variant added with market inventory." },
+  "variant-added": { kind: "success", text: "Variant added with inventory." },
   "variant-updated": { kind: "success", text: "Variant updated." },
   "stock-updated": { kind: "success", text: "Inventory adjustment recorded." },
   "threshold-updated": { kind: "success", text: "Low-stock threshold updated." },
@@ -20,12 +20,12 @@ const messages: Record<string, { kind: "success" | "error"; text: string }> = {
   "invalid-category": { kind: "error", text: "Choose an available category." },
   "product-not-ready": {
     kind: "error",
-    text: "To activate a product, select an active category and valid prices for both markets.",
+    text: "To activate a product, select an active category and a valid NPR price.",
   },
   "invalid-parent": { kind: "error", text: "Choose an active main category." },
   "markets-not-configured": {
     kind: "error",
-    text: "Nepal and India markets must be seeded and active before saving products.",
+    text: "The Nepal (NPR) market must be seeded and active before saving products.",
   },
   "invalid-reference": {
     kind: "error",
@@ -52,7 +52,7 @@ const messages: Record<string, { kind: "success" | "error"; text: string }> = {
   "zone-updated": { kind: "success", text: "Shipping zone updated." },
   "duplicate-zone": {
     kind: "error",
-    text: "A zone already exists for that market and location scope.",
+    text: "A Nepal shipping zone already exists for that location scope.",
   },
   "invalid-zone": {
     kind: "error",
@@ -60,11 +60,11 @@ const messages: Record<string, { kind: "success" | "error"; text: string }> = {
   },
   "market-unavailable": {
     kind: "error",
-    text: "The selected market is not active or its currency is mismatched.",
+    text: "The Nepal market is not active or its currency is mismatched.",
   },
   "invalid-market-or-zone": {
     kind: "error",
-    text: "The market or shipping zone could not be found.",
+    text: "The shipping zone could not be found.",
   },
   "invalid-order-update": {
     kind: "error",
@@ -113,6 +113,34 @@ const messages: Record<string, { kind: "success" | "error"; text: string }> = {
   "payment-not-collectable": {
     kind: "error",
     text: "This payment is not in a collectable state.",
+  },
+  "review-approved": {
+    kind: "success",
+    text: "The review was approved and is now visible on its product page.",
+  },
+  "review-rejected": {
+    kind: "success",
+    text: "The review was rejected and hidden from customers.",
+  },
+  "report-resolved": {
+    kind: "success",
+    text: "The report was marked resolved.",
+  },
+  "report-dismissed": {
+    kind: "success",
+    text: "The report was dismissed.",
+  },
+  "review-report-not-found": {
+    kind: "error",
+    text: "That report was already handled or could not be found.",
+  },
+  "review-not-found": {
+    kind: "error",
+    text: "That review could not be found.",
+  },
+  "invalid-review": {
+    kind: "error",
+    text: "Check the review action and try again.",
   },
 };
 

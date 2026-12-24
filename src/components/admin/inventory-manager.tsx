@@ -21,7 +21,7 @@ export function InventoryManager({
 }) {
   return (
     <div className="admin-inventory-grid">
-      {(["NP", "IN"] as const).map((marketCode) => {
+      {(["NP"] as const).map((marketCode) => {
         const inventory = inventories.find(
           (entry) => entry.marketCode === marketCode,
         );
@@ -62,7 +62,7 @@ export function InventoryManager({
             <div className="admin-stock-heading">
               <div>
                 <h3>{market.name}</h3>
-                <span>{market.currency} inventory</span>
+                <span>Nepal stock inventory</span>
               </div>
               <span className={`admin-stock-status admin-stock-status--${stockState}`}>
                 {stockLabel}

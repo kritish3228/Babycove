@@ -61,7 +61,7 @@ async function WishlistContent({
         <p className="eyebrow">Your BabyCove favourites</p>
         <h1>Wishlist</h1>
         <p>
-          Saved for {market.name} · {market.currency}.
+          Saved products · Prices in NPR (Rs.).
         </p>
       </header>
 
@@ -155,7 +155,7 @@ async function WishlistContent({
                           )}
                         </div>
                       ) : (
-                        <p>Pricing unavailable in this market.</p>
+                        <p>Pricing currently unavailable in NPR.</p>
                       )}
                     </div>
                   </Link>

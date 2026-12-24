@@ -9,7 +9,7 @@ import {
   getVariantSelectionError,
 } from "./logic.ts";
 
-test("uses each market price in its own currency without conversion", () => {
+test("uses NPR market prices and rejects mismatched currencies", () => {
   assert.equal(
     getEffectivePriceMinor(
       { amountMinor: 12500, saleAmountMinor: 10900, currency: "NPR" },
@@ -19,8 +19,8 @@ test("uses each market price in its own currency without conversion", () => {
   );
   assert.equal(
     getEffectivePriceMinor(
-      { amountMinor: 9900, saleAmountMinor: null, currency: "INR" },
-      "INR",
+      { amountMinor: 9900, saleAmountMinor: null, currency: "NPR" },
+      "NPR",
     ),
     9900,
   );

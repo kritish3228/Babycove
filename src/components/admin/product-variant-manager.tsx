@@ -22,7 +22,7 @@ export function ProductVariantManager({
           <h2>Variants</h2>
           <p>
             Add size, color, pack size, weight, or other attributes. Each
-            variant has its own SKU and market inventory.
+            variant has its own SKU and Nepal inventory.
           </p>
         </div>
       </div>

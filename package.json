@@ -9,7 +9,7 @@
     "postinstall": "prisma generate",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/modules/shopping/logic.test.mjs src/modules/checkout/logic.test.mjs src/modules/addresses/validation.test.mjs src/modules/shipping/logic.test.mjs src/modules/shipping/validation.test.mjs src/modules/orders/transitions.test.mjs",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/lib/validations/market.test.mjs src/modules/shopping/logic.test.mjs src/modules/checkout/logic.test.mjs src/modules/addresses/validation.test.mjs src/modules/shipping/logic.test.mjs src/modules/shipping/validation.test.mjs src/modules/orders/transitions.test.mjs src/modules/reviews/logic.test.mjs src/modules/reviews/validation.test.mjs",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:seed": "prisma db seed",

@@ -48,7 +48,6 @@ export async function getAdminOrders(filters: OrderSearchFilters) {
 
   const where: Prisma.OrderWhereInput = {
     ...(filters.status ? { status: filters.status } : {}),
-    ...(filters.marketCode ? { marketCode: filters.marketCode } : {}),
     ...(filters.paymentStatus
       ? { payments: { some: { status: filters.paymentStatus } } }
       : {}),

@@ -21,7 +21,7 @@ const optionalFeeSchema = z.preprocess(
 
 const shippingZoneSchema = z
   .object({
-    marketCode: marketCodeSchema,
+    marketCode: marketCodeSchema.default("NP"),
     name: z.string().trim().min(2).max(120),
     region: locationText,
     district: z.string().trim().max(120),
@@ -48,8 +48,10 @@ const shippingZoneSchema = z
   });
 
 export function parseShippingZoneForm(formData: FormData) {
+  const rawMarketCode = formData.get("marketCode");
   return shippingZoneSchema.safeParse({
-    marketCode: formData.get("marketCode"),
+    marketCode:
+      rawMarketCode === null || rawMarketCode === "" ? undefined : rawMarketCode,
     name: formData.get("name"),
     region: formData.get("region"),
     district: formData.get("district") ?? "",

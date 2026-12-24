@@ -50,6 +50,19 @@ enum InventoryAdjustmentType {
   FULFILLMENT
 }
 
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DELETED
+}
+
+enum ReviewReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
 model User {
   id                   String                @id @default(cuid())
   email                String                @unique
@@ -63,6 +76,10 @@ model User {
   sessions             Session[]
   addresses            Address[]
   orders               Order[]
+  authoredReviews      Review[]              @relation("ReviewAuthor")
+  moderatedReviews     Review[]              @relation("ReviewModerator")
+  reviewReports        ReviewReport[]         @relation("ReviewReporter")
+  resolvedReviewReports ReviewReport[]        @relation("ReviewReportResolver")
   inventoryAdjustments InventoryAdjustment[] @relation("InventoryAdjustmentAdmin")
   inventoryEvents      InventoryAdjustment[] @relation("InventoryAdjustmentActor")
   orderStatusChanges   OrderStatusHistory[]  @relation("OrderStatusChangedBy")
@@ -179,6 +196,7 @@ model Product {
   orderItems       OrderItem[]
   cartItems        CartItem[]
   wishlistItems    WishlistItem[]
+  reviews          Review[]
 
   @@index([categoryId, status])
   @@index([status, createdAt])
@@ -359,6 +377,52 @@ model WishlistItem {
   @@index([productId])
 }
 
+model Review {
+  id                      String       @id @default(cuid())
+  productId               String
+  userId                  String
+  verifiedPurchaseOrderId String
+  rating                  Int
+  title                   String?
+  body                    String
+  status                  ReviewStatus @default(PENDING)
+  moderatedByUserId       String?
+  moderatedAt             DateTime?
+  deletedAt               DateTime?
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime     @updatedAt
+  product                 Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  user                    User         @relation("ReviewAuthor", fields: [userId], references: [id], onDelete: Restrict)
+  verifiedPurchaseOrder   Order        @relation("ReviewVerifiedOrder", fields: [verifiedPurchaseOrderId], references: [id], onDelete: Restrict)
+  moderatedBy             User?        @relation("ReviewModerator", fields: [moderatedByUserId], references: [id], onDelete: SetNull)
+  reports                 ReviewReport[]
+
+  @@unique([productId, userId])
+  @@index([productId, status, createdAt])
+  @@index([userId, updatedAt])
+  @@index([verifiedPurchaseOrderId])
+  @@index([moderatedByUserId])
+}
+
+model ReviewReport {
+  id               String             @id @default(cuid())
+  reviewId         String
+  reporterUserId   String
+  reason           String
+  status           ReviewReportStatus @default(OPEN)
+  resolvedByUserId String?
+  resolvedAt       DateTime?
+  createdAt        DateTime           @default(now())
+  review           Review             @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporter         User               @relation("ReviewReporter", fields: [reporterUserId], references: [id], onDelete: Restrict)
+  resolvedBy       User?              @relation("ReviewReportResolver", fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([reviewId, reporterUserId])
+  @@index([reviewId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([reporterUserId, createdAt])
+}
+
 model Order {
   id                    String                @id @default(cuid())
   userId                String
@@ -393,6 +457,7 @@ model Order {
   payments              Payment[]
   statusHistory         OrderStatusHistory[]
   inventoryAdjustments  InventoryAdjustment[]
+  verifiedReviews       Review[]              @relation("ReviewVerifiedOrder")
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])

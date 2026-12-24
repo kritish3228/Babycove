@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createHash } from "node:crypto";
 
-import { markets } from "@/config/markets";
+import { markets, type MarketCode } from "@/config/markets";
 import { requireAdmin } from "@/lib/auth-guard";
 import { getDb } from "@/lib/db";
 import { parseShippingZoneForm } from "@/modules/shipping/validation";
@@ -41,7 +41,7 @@ function handleShippingZoneError(error: unknown): never {
   throw error;
 }
 
-async function assertMarketAvailable(marketCode: "NP" | "IN") {
+async function assertMarketAvailable(marketCode: MarketCode) {
   const market = await getDb().market.findUnique({
     where: { code: marketCode },
     select: { currency: true, isActive: true },

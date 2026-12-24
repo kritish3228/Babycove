@@ -5,7 +5,33 @@ import {
   calculateCheckoutTotals,
   getInventoryAfterFulfillment,
   getReservedQuantityAfterChange,
+  resolveCheckoutAddressSelection,
 } from "./logic.ts";
+
+test("does not fall back when an explicitly selected address is missing", () => {
+  const remainingAddress = { id: "remaining-address" };
+
+  assert.equal(
+    resolveCheckoutAddressSelection(
+      [remainingAddress],
+      "deleted-address",
+      true,
+    ),
+    null,
+  );
+  assert.equal(
+    resolveCheckoutAddressSelection([remainingAddress], null, false),
+    remainingAddress,
+  );
+  assert.equal(
+    resolveCheckoutAddressSelection(
+      [remainingAddress, { id: "another-address" }],
+      null,
+      false,
+    ),
+    null,
+  );
+});
 
 test("calculates regular subtotal, line discounts, shipping, and final total", () => {
   assert.deepEqual(

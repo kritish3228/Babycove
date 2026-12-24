@@ -1,10 +1,7 @@
-import type { MarketCode } from "@/config/markets";
-import { markets } from "@/config/markets";
+import { NEPAL_COUNTRY_CODE, type MarketCode } from "@/config/markets";
 
-export function getMarketCodeForCountryCode(countryCode: string) {
-  const entry = Object.entries(markets).find(
-    ([, market]) => market.countryCode === countryCode,
-  );
-
-  return entry ? (entry[0] as MarketCode) : null;
+export function getMarketCodeForCountryCode(
+  countryCode: string,
+): MarketCode | null {
+  return countryCode === NEPAL_COUNTRY_CODE ? "NP" : null;
 }

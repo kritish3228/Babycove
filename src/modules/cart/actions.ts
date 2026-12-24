@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import type { MarketCode } from "@/config/markets";
 import { getDb } from "@/lib/db";
 import { getCartPrincipal, type CartPrincipal } from "@/modules/cart/security";
 import {
@@ -28,7 +29,7 @@ class CartActionError extends Error {
   }
 }
 
-function cartWhere(principal: CartPrincipal, marketCode: "NP" | "IN") {
+function cartWhere(principal: CartPrincipal, marketCode: MarketCode) {
   return principal.kind === "user"
     ? {
         userId_marketCode: {
@@ -47,7 +48,7 @@ function cartWhere(principal: CartPrincipal, marketCode: "NP" | "IN") {
 async function getOrCreateCart(
   transaction: Prisma.TransactionClient,
   principal: CartPrincipal,
-  marketCode: "NP" | "IN",
+  marketCode: MarketCode,
 ) {
   const where = cartWhere(principal, marketCode);
   const owner =
@@ -168,6 +169,15 @@ function redirectForCartError(error: unknown): never {
 }
 
 export async function addCartItem(formData: FormData) {
+  const requestedMarket = formData.get("marketCode");
+  const requestedCurrency = formData.get("currency");
+  if (
+    (requestedMarket !== null && requestedMarket !== "" && requestedMarket !== "NP") ||
+    (requestedCurrency !== null && requestedCurrency !== "" && requestedCurrency !== "NPR")
+  ) {
+    redirect("/cart?notice=invalid-item");
+  }
+
   const parsed = addCartItemSchema.safeParse({
     productId: formData.get("productId"),
     variantId: formData.get("variantId"),

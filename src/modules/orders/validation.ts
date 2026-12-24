@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { marketCodeSchema } from "@/lib/validations/market";
-
 export const orderStatusSchema = z.enum([
   "PENDING",
   "CONFIRMED",
@@ -23,7 +21,6 @@ export const orderStatusUpdateSchema = z.object({
 export const orderSearchSchema = z.object({
   q: z.string().trim().max(120).optional(),
   status: orderStatusSchema.optional(),
-  marketCode: marketCodeSchema.optional(),
   paymentStatus: z.enum(["PENDING", "SUCCEEDED", "FAILED", "REFUNDED"]).optional(),
 });
 

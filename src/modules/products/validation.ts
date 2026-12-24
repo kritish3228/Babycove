@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { skuSchema, slugSchema } from "@/lib/validations/catalog";
+import { marketCodeSchema } from "@/lib/validations/market";
 
 const requiredPriceSchema = z
   .string()
@@ -30,8 +31,6 @@ const productSchema = z
     status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]),
     npRegularPrice: requiredPriceSchema,
     npSalePrice: optionalPriceSchema,
-    inRegularPrice: requiredPriceSchema,
-    inSalePrice: optionalPriceSchema,
   })
   .superRefine((product, context) => {
     if (
@@ -40,19 +39,8 @@ const productSchema = z
     ) {
       context.addIssue({
         code: "custom",
-        message: "Nepal sale price must be lower than its regular price.",
+        message: "Sale price must be lower than the regular NPR price.",
         path: ["npSalePrice"],
-      });
-    }
-
-    if (
-      product.inSalePrice !== null &&
-      product.inSalePrice >= product.inRegularPrice
-    ) {
-      context.addIssue({
-        code: "custom",
-        message: "India sale price must be lower than its regular price.",
-        path: ["inSalePrice"],
       });
     }
   });
@@ -69,8 +57,6 @@ export function parseProductForm(formData: FormData) {
     status: formData.get("status"),
     npRegularPrice: formData.get("npRegularPrice"),
     npSalePrice: formData.get("npSalePrice"),
-    inRegularPrice: formData.get("inRegularPrice"),
-    inSalePrice: formData.get("inSalePrice"),
   });
 }
 
@@ -143,7 +129,7 @@ export function parseProductVariantForm(formData: FormData) {
 }
 
 export const inventoryAdjustmentSchema = z.object({
-  marketCode: z.enum(["NP", "IN"]),
+  marketCode: marketCodeSchema.default("NP"),
   newQuantity: z
     .string()
     .regex(/^(?:0|[1-9]\d{0,8})$/)
@@ -167,8 +153,10 @@ export function parseInventoryThresholdForm(formData: FormData) {
 }
 
 export function parseInventoryAdjustmentForm(formData: FormData) {
+  const rawMarketCode = formData.get("marketCode");
   return inventoryAdjustmentSchema.safeParse({
-    marketCode: formData.get("marketCode"),
+    marketCode:
+      rawMarketCode === null || rawMarketCode === "" ? undefined : rawMarketCode,
     newQuantity: formData.get("newQuantity"),
     reason: formData.get("reason"),
   });

@@ -27,9 +27,6 @@ export function ProductForm({
   const nepalPrice = product?.marketPrices.find(
     (price) => price.marketCode === "NP",
   );
-  const indiaPrice = product?.marketPrices.find(
-    (price) => price.marketCode === "IN",
-  );
 
   return (
     <form action={action} className="admin-form">
@@ -131,46 +128,35 @@ export function ProductForm({
       </section>
 
       <section className="admin-panel">
-        <h2>Market pricing</h2>
+        <h2>Pricing (NPR)</h2>
         <p className="admin-help">
-          Enter each market price independently. Prices are stored in the
-          market&apos;s own currency; no exchange rate is applied.
+          Enter product prices in Nepalese Rupees (NPR / Rs.).
         </p>
         <div className="admin-market-grid">
-          {(["NP", "IN"] as const).map((marketCode) => {
-            const market = markets[marketCode];
-            const price = marketCode === "NP" ? nepalPrice : indiaPrice;
-            const regularName =
-              marketCode === "NP" ? "npRegularPrice" : "inRegularPrice";
-            const saleName = marketCode === "NP" ? "npSalePrice" : "inSalePrice";
-
-            return (
-              <fieldset className="admin-market-card" key={marketCode}>
-                <legend>
-                  {market.name} · {market.currency}
-                </legend>
-                <label className="admin-field">
-                  Regular price ({market.currency})
-                  <input
-                    defaultValue={minorUnitsToInput(price?.amountMinor)}
-                    inputMode="decimal"
-                    name={regularName}
-                    placeholder="0.00"
-                    required
-                  />
-                </label>
-                <label className="admin-field">
-                  Sale price ({market.currency}, optional)
-                  <input
-                    defaultValue={minorUnitsToInput(price?.saleAmountMinor)}
-                    inputMode="decimal"
-                    name={saleName}
-                    placeholder="Leave blank for no sale"
-                  />
-                </label>
-              </fieldset>
-            );
-          })}
+          <fieldset className="admin-market-card">
+            <legend>
+              {markets.NP.name} · {markets.NP.currency}
+            </legend>
+            <label className="admin-field">
+              Regular price ({markets.NP.currency})
+              <input
+                defaultValue={minorUnitsToInput(nepalPrice?.amountMinor)}
+                inputMode="decimal"
+                name="npRegularPrice"
+                placeholder="0.00"
+                required
+              />
+            </label>
+            <label className="admin-field">
+              Sale price ({markets.NP.currency}, optional)
+              <input
+                defaultValue={minorUnitsToInput(nepalPrice?.saleAmountMinor)}
+                inputMode="decimal"
+                name="npSalePrice"
+                placeholder="Leave blank for no sale"
+              />
+            </label>
+          </fieldset>
         </div>
       </section>
 

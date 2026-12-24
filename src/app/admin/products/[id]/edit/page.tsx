@@ -34,7 +34,7 @@ export default async function EditProductPage({
         <div>
           <p className="admin-eyebrow">Catalogue · {product.sku}</p>
           <h1>Edit product</h1>
-          <p>Update catalogue details and market-specific pricing.</p>
+          <p>Update catalogue details and NPR pricing for Nepal.</p>
         </div>
       </div>
       <AdminNotice notice={notice} />

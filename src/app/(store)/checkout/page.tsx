@@ -9,7 +9,10 @@ import { getCustomerAddressesForMarket } from "@/modules/addresses/data";
 import { getRequestMarketContext } from "@/modules/markets/market-context";
 import { formatMinorUnits } from "@/modules/products/pricing";
 import { CheckoutDataError, getCheckoutCartQuote } from "@/modules/checkout/data";
-import { calculateCheckoutTotals } from "@/modules/checkout/logic";
+import {
+  calculateCheckoutTotals,
+  resolveCheckoutAddressSelection,
+} from "@/modules/checkout/logic";
 import { placeOrder } from "@/modules/checkout/actions";
 import { getCheckoutShippingQuote } from "@/modules/shipping/data";
 
@@ -23,11 +26,16 @@ const notices: Record<string, string> = {
   "empty-cart": "Your bag is empty.",
   "product-unavailable": "A product in your bag is no longer available.",
   "variant-unavailable": "A selected product option is no longer available.",
-  "price-unavailable": "A product is not priced for this market.",
+  "price-unavailable": "A product is not currently priced in NPR.",
   "invalid-quantity": "A product quantity is invalid.",
   "insufficient-stock": "Stock changed. Update your bag and try again.",
-  "address-not-found": "Choose a saved address for the selected market.",
+  "invalid-market": "BabyCove only accepts orders in Nepal (NP).",
+  "invalid-currency": "BabyCove only accepts checkout in NPR.",
+  "invalid-country": "BabyCove only delivers within Nepal (NP).",
+  "address-not-found": "Choose a saved Nepal delivery address.",
   "address-invalid": "Your saved address needs updating before checkout.",
+  "address-deleted": "Address deleted. Review your delivery selection before continuing.",
+  "address-delete-failed": "The address could not be deleted. Try again.",
   "delivery-not-configured": "Delivery has not been configured for this area yet.",
   "delivery-unavailable": "Delivery is not currently available for this area.",
   "checkout-conflict": "Stock or order data changed. Review your bag and try again.",
@@ -70,11 +78,14 @@ async function CheckoutContent({
       (error: unknown) => ({ quote: null, error }),
     ),
   ]);
+  const hasExplicitAddressSelection = params.addressId !== undefined;
   const selectedAddressId =
     typeof params.addressId === "string" ? params.addressId : null;
-  const address =
-    addresses.find((entry) => entry.id === selectedAddressId) ??
-    (addresses.length === 1 ? addresses[0] : null);
+  const address = resolveCheckoutAddressSelection(
+    addresses,
+    selectedAddressId,
+    hasExplicitAddressSelection,
+  );
   const notice =
     typeof params.notice === "string" ? notices[params.notice] : undefined;
 
@@ -139,7 +150,7 @@ async function CheckoutContent({
           <h2>Delivery address</h2>
           {addresses.length === 0 ? (
             <div className="catalog-empty">
-              <p>Add a delivery address for {market.name} before continuing.</p>
+              <p>Add a Nepal delivery address before continuing.</p>
               <Link
                 className="button button--dark"
                 href="/account/addresses?returnTo=checkout"
@@ -173,7 +184,13 @@ async function CheckoutContent({
                 </button>
               </form>
               <p>
-                <Link href="/account/addresses?returnTo=checkout">
+                <Link
+                  href={
+                    address
+                      ? `/account/addresses?returnTo=checkout&addressId=${encodeURIComponent(address.id)}`
+                      : "/account/addresses?returnTo=checkout"
+                  }
+                >
                   Add or edit a delivery address
                 </Link>
               </p>

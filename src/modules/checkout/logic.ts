@@ -1,5 +1,19 @@
 const MAX_MINOR_UNITS = 2_147_483_647;
 
+export function resolveCheckoutAddressSelection<T extends { id: string }>(
+  addresses: readonly T[],
+  selectedAddressId: string | null,
+  hasExplicitSelection: boolean,
+) {
+  if (hasExplicitSelection) {
+    return (
+      addresses.find((address) => address.id === selectedAddressId) ?? null
+    );
+  }
+
+  return addresses.length === 1 ? addresses[0] : null;
+}
+
 export class CheckoutCalculationError extends Error {
   constructor(message: string) {
     super(message);

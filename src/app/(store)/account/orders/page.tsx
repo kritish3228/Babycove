@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { NEPAL_LOCALE, NEPAL_TIMEZONE } from "@/config/markets";
 import { requireUser } from "@/lib/auth-guard";
 import { getCustomerOrders } from "@/modules/orders/data";
-import { marketCodeSchema } from "@/lib/validations/market";
-import { formatMinorUnits } from "@/modules/products/pricing";
+import { formatHistoricalOrderAmount } from "@/modules/products/pricing";
 
 export const metadata: Metadata = {
   title: "Your orders",
@@ -59,7 +59,6 @@ async function OrdersContent() {
       ) : (
         <div className="order-list">
           {orders.map((order) => {
-            const marketCode = marketCodeSchema.parse(order.marketCode);
             const payment = order.payments[0];
             return (
               <article className="order-card" key={order.id}>
@@ -67,13 +66,18 @@ async function OrdersContent() {
                   <p className="eyebrow">Order {order.id}</p>
                   <h2>{statusLabels[order.status] ?? order.status}</h2>
                   <p>
-                    {order.createdAt.toLocaleDateString("en")} ·{" "}
-                    {order._count.items} item(s) · {order.market.currency}
+                    {order.createdAt.toLocaleDateString(NEPAL_LOCALE, {
+                      timeZone: NEPAL_TIMEZONE,
+                    })}{" "}
+                    · {order._count.items} item(s) · {order.currency}
                   </p>
                   <p>Payment: {payment?.status ?? "Not recorded"}</p>
                 </div>
                 <strong>
-                  {formatMinorUnits(order.totalAmountMinor, marketCode)}
+                  {formatHistoricalOrderAmount(
+                    order.totalAmountMinor,
+                    order.currency,
+                  )}
                 </strong>
                 <Link
                   className="admin-table-action"

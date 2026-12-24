@@ -1,13 +1,22 @@
 # BabyCove
 
-BabyCove is a multi-market e-commerce foundation for baby products, baby care,
-cosmetics, skincare, beauty, and personal care. Phase 2 adds customer
-registration, email/password login, database-backed sessions, and a protected
-account page. Phase 3 adds admin product, category, pricing, image, variant, and
-inventory management. Phase 4 adds the customer catalogue, market-specific
-shopping carts, and authenticated wishlists. Phase 5 adds authenticated
-checkout, address management, configurable shipping zones, immutable order
-snapshots, inventory reservations, and Cash on Delivery order management.
+BabyCove is a Nepal-only e-commerce platform for baby products, baby care,
+cosmetics, skincare, beauty, and personal care. It supports customer
+registration, email/password login, database-backed sessions, protected account
+pages, admin product/category/inventory/order/shipping/review management,
+shopping carts, wishlists, configurable Nepal shipping zones, immutable order
+snapshots, inventory reservations, and Cash on Delivery checkout.
+
+## Business configuration
+
+- **Supported country:** Nepal (`NP`)
+- **Currency:** Nepalese Rupee (`NPR` / `Rs.`)
+- **Default locale:** `en-NP`
+- **Timezone:** `Asia/Kathmandu`
+- **Phone prefix:** `+977`
+- **Active payment method:** Cash on Delivery (`CASH_ON_DELIVERY`)
+- **Future payment provider interface:** eSewa and Khalti (interfaces only; no live credentials)
+- **Delivery coverage:** Configured Nepal serviceable areas (province, district, municipality)
 
 ## Technology
 
@@ -28,7 +37,7 @@ src/
   app/
     (auth)/                     Registration and login routes
     (store)/                    Storefront, catalogue, product, cart, and wishlist routes
-    admin/                      Admin catalogue, order, and shipping routes
+    admin/                      Admin catalogue, order, review, and shipping routes
     api/auth/[...all]/          Better Auth route handler
     globals.css                 Global styles and design tokens
   components/
@@ -36,27 +45,28 @@ src/
     layout/                     Store header and footer
     shared/                     Reusable storefront components
     storefront/                 Catalogue, product, cart, and error UI
-  config/markets.ts             Market, currency, locale, and config status
+  config/markets.ts             Nepal market, NPR currency, locale, and timezone config
   lib/                          Prisma, Better Auth, authorization, validation
   modules/cart/                 Cart data, guest identity, and actions
   modules/checkout/             Checkout validation, quotes, and order creation
   modules/categories/           Category data and management
-  modules/markets/              Market selection and request context
+  modules/markets/              Nepal market context resolution
   modules/orders/               Order snapshots, status transitions, and COD
-  modules/payments/             Future online-provider interface (no live APIs)
-  modules/products/             Product data, validation, actions, and pricing
+  modules/payments/             Future eSewa/Khalti provider interface (no live APIs)
+  modules/products/             Product data, validation, actions, and NPR pricing
+  modules/reviews/              Verified-purchase reviews and moderation
+  modules/shipping/             Nepal shipping zone matching and admin actions
   modules/shopping/             Catalog validation and cart business rules
   modules/wishlist/             Customer wishlist actions
-prisma/seed.mjs                 Idempotent market and category seed
+prisma/seed.mjs                 Idempotent Nepal market and category seed
 ```
 
-The Prisma schema stores market prices as integer minor units with an explicit
-currency. It does not convert prices between NPR and INR. Order items keep
-product-name and price snapshots so later catalog changes do not rewrite order
-history. Market currencies and country context are defined in
-`src/config/markets.ts`; delivery areas and fees are stored per market in
-PostgreSQL and remain unavailable until explicitly configured. Cash on Delivery
-is the only enabled payment method.
+Prices are stored as integer minor units (`NPR`) with no currency conversion.
+Order items and order headers keep product-name, price, currency, and delivery
+snapshots so later catalog changes do not rewrite order history. Delivery areas
+and fees are stored in PostgreSQL and remain unavailable until explicitly
+configured by an administrator. Cash on Delivery is the only enabled payment
+method.
 
 ## Requirements
 
@@ -88,7 +98,6 @@ Set `BETTER_AUTH_SECRET` to the generated value (at least 32 characters) and
 `BETTER_AUTH_URL` to the application's absolute origin, such as
 `http://localhost:3000` for local development. Use HTTPS in production. These
 are server-only variables; do not rename them with the `NEXT_PUBLIC_` prefix.
-Keep production secrets in your hosting provider's secret configuration.
 
 Start the development server:
 
@@ -98,7 +107,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## PostgreSQL, Prisma, and markets
+## PostgreSQL and Prisma
 
 1. Install and start PostgreSQL, then create a database named `babycove` and a
    dedicated application role using your preferred secure process.
@@ -108,43 +117,20 @@ Open [http://localhost:3000](http://localhost:3000).
 5. After reviewing the checked-in migrations and confirming that
    `DATABASE_URL` targets the intended database, apply them with
    `npx prisma migrate deploy`.
-6. Seed the Nepal and India markets and starter product categories with
+6. Seed the Nepal (`NP` / `NPR`) market and starter product categories with
    `npm run db:seed`.
 
-The Phase 4 migration at
-`prisma/migrations/20261215032329_phase4_shopping/migration.sql` was generated
-with Prisma's create-only workflow and has been applied to the local
-development database. The Phase 5 migration at
-`prisma/migrations/20261215041000_phase5_checkout_orders/migration.sql` is
-additive and has not been applied. Review the migration and confirm the target
-database before applying it with `npx prisma migrate deploy`; do not reset the
-database.
-`src/lib/db.ts` lazily creates and globally reuses one Prisma Client with
-Prisma's PostgreSQL driver adapter. It reads `DATABASE_URL` from the server
-environment and does not connect until a query runs. The Prisma CLI reads the
-same setting through `prisma.config.ts`. The seed uses upserts and does not add
-sample users, products, orders, or payments.
+The database schema retains market columns and the legacy `INR` enum value in
+PostgreSQL to preserve historical order snapshots and avoid destructive schema
+migrations before any legacy data cleanup is explicitly approved. All
+application flows, validations, and seeds operate exclusively in Nepal (`NP` /
+`NPR`).
 
 ## Authentication
 
 Better Auth uses its Prisma adapter and stores users, credential accounts,
-sessions, and verification records in PostgreSQL. Registration and login use
-Better Auth's password handling and persistent database sessions. Registration
-requires a 12-character password; email verification is not enabled because no
-email delivery provider is configured.
-
-New users receive the `CUSTOMER` role by default. The role field is excluded
-from user input, registration requests that try to set it are rejected, and a
-database hook always assigns `CUSTOMER`. The server-side
-`src/lib/auth-guard.ts` verifies sessions and checks roles against the database;
-`requireAdmin()` protects admin routes and every admin mutation verifies the
-user's database role on the server. No role-promotion endpoint is included.
-Assigning an administrator is a controlled operational task, not a public
-registration option.
-
-The account page verifies the session on the server and redirects unauthenticated
-visitors to `/login`. Login redirects to the fixed internal `/account` path;
-user-supplied redirect URLs are not accepted.
+sessions, and verification records in PostgreSQL. New users receive the
+`CUSTOMER` role by default; server-side guards protect account and admin routes.
 
 ## Quality checks
 
@@ -162,45 +148,25 @@ npm run build
 The admin catalogue is available at `/admin/products`; create products at
 `/admin/products/new`, review product details and inventory at
 `/admin/products/[id]`, edit products at `/admin/products/[id]/edit`, and
-manage category trees at `/admin/categories`. The existing idempotent seed
-adds the starter categories; categories shown on the storefront are read from
-PostgreSQL rather than duplicated in UI code.
-
-Products have a unique SKU and slug, category, status, descriptions, brand,
-images, optional variants, and independent Nepal/India prices. Regular and
-sale prices are stored as integer minor units with the currency taken from the
-market configuration. No exchange-rate conversion is performed. Product and
-variant inventory is tracked separately per market; stock changes use
-compare-and-set updates in serializable transactions and retain the admin,
-reason, previous quantity, new quantity, and timestamp.
-
-Product images are currently managed by URL. The storage adapter interface is
-the integration point for a future storage provider; no storage vendor or
-credentials are configured.
+manage category trees at `/admin/categories`. Products have a unique SKU and
+slug, category, status, descriptions, brand, images, optional variants, and
+NPR pricing. Inventory is tracked for Nepal with compare-and-set updates in
+serializable transactions and retains audit adjustments.
 
 ## Shopping experience
 
-Market definitions currently cover Nepal (NP / NPR / `en-NP` / `+977`) and India
-(IN / INR / `en-IN` / `+91`). The catalogue at `/shop` reads active products,
-categories, prices, images, and stock from PostgreSQL. Search, category and
-price filters, availability filters, sorting, and pagination run on the server.
-Product details are available at `/products/[slug]`.
+The catalogue at `/shop` reads active products, categories, NPR prices,
+images, and stock from PostgreSQL. Search, category and price filters,
+availability filters, sorting, and pagination run on the server. Product
+details are available at `/products/[slug]`.
 
-The market selector keeps Nepal and India carts separate; no exchange-rate
-conversion is performed. Cart prices are always re-read from the selected
-market's price record, and cart actions validate product status, variants, and
-available stock without reserving or decrementing inventory. Guest carts use an
-HTTP-only browser token whose hash is stored in PostgreSQL. Authenticated carts
-are owned by the signed-in user. Wishlists require authentication and are
-persistent per user. Guest cart contents are not automatically merged into an
-account cart after sign-in.
+Guest carts use an HTTP-only browser token whose hash is stored in PostgreSQL.
+Authenticated carts are owned by the signed-in user. Wishlists require
+authentication and are persistent per user.
 
-The Phase 4 migration adds cart, cart-item, and wishlist-item tables with their
-indexes, foreign keys, and checks. The pending Phase 5 migration adds shipping
-zones, order status history, order and item snapshot fields, COD payment
-collection fields, and order-linked inventory adjustment fields. It does not
-drop tables or columns, and the application has not applied it. Shipping starts
-unavailable until an administrator configures a location and fee for the
-relevant market. No delivery prices or coverage are assumed. Checkout creates
-unpaid COD orders; administrators record collection only after delivery. Live
-eSewa and Khalti integrations, reviews, and ratings remain out of scope.
+Shipping starts unavailable until an administrator configures a Nepal location
+and NPR fee at `/admin/shipping`. No delivery prices or coverage are assumed.
+Checkout validates Nepal addresses (province, district, municipality, ward
+number, and `+977` mobile number) and creates unpaid Cash on Delivery orders;
+administrators record cash collection only after delivery. Live eSewa and
+Khalti integrations remain future work.

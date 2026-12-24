@@ -133,7 +133,7 @@ export async function getCartSnapshot(market: MarketContext) {
       : !variantIsValid
         ? "This product option is no longer available."
         : unitPriceMinor === null
-          ? "Pricing is not available for this market."
+          ? "Pricing is not currently available in NPR."
           : availableQuantity === 0
             ? "This item is out of stock."
             : availableQuantity < item.quantity

@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 
-import { MarketSwitcher } from "@/components/layout/market-switcher";
 import { isCurrentAdmin } from "@/lib/auth-guard";
 
 function SearchIcon() {
@@ -68,7 +67,7 @@ export function StoreHeader() {
   return (
     <>
       <div className="announcement">
-        <p>Thoughtful everyday essentials for little ones and you</p>
+        <p>Thoughtful everyday essentials delivered across configured areas in Nepal</p>
       </div>
       <header className="site-header">
         <div className="site-header__main section-shell">
@@ -123,11 +122,6 @@ export function StoreHeader() {
           <Link href="/shop">Shop</Link>
           <Link href="/#categories">Collections</Link>
         </nav>
-        <div className="site-header__market section-shell">
-          <Suspense fallback={<span className="market-switcher-loading">Choose your market</span>}>
-            <MarketSwitcher />
-          </Suspense>
-        </div>
       </header>
     </>
   );

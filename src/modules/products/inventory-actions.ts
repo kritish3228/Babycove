@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import type { MarketCode } from "@/config/markets";
 import { requireAdmin } from "@/lib/auth-guard";
 import { getDb } from "@/lib/db";
 import { marketCodeSchema } from "@/lib/validations/market";
@@ -114,7 +115,7 @@ export async function adjustInventory(
 export async function updateInventoryThreshold(
   productId: string,
   variantId: string | null,
-  marketCode: "NP" | "IN",
+  marketCode: MarketCode,
   formData: FormData,
 ) {
   await requireAdmin();

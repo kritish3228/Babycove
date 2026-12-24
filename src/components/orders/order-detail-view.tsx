@@ -1,9 +1,8 @@
 import Link from "next/link";
 
-import type { MarketCode } from "@/config/markets";
-import { marketCodeSchema } from "@/lib/validations/market";
+import { NEPAL_LOCALE, NEPAL_TIMEZONE } from "@/config/markets";
 import type { getCustomerOrder } from "@/modules/orders/data";
-import { formatMinorUnits } from "@/modules/products/pricing";
+import { formatHistoricalOrderAmount } from "@/modules/products/pricing";
 import { OrderItems } from "@/components/orders/order-items";
 
 type CustomerOrder = NonNullable<Awaited<ReturnType<typeof getCustomerOrder>>>;
@@ -36,11 +35,6 @@ export function OrderDetailView({
   backHref?: string;
   showHeading?: boolean;
 }) {
-  const parsedMarket = marketCodeSchema.safeParse(order.marketCode);
-  if (!parsedMarket.success) {
-    throw new Error("Order has an unsupported market.");
-  }
-  const marketCode: MarketCode = parsedMarket.data;
   const payment = order.payments[order.payments.length - 1] ?? null;
 
   return (
@@ -56,9 +50,10 @@ export function OrderDetailView({
             </h1>
             <p>
               Order {order.id} ·{" "}
-              {new Date(order.createdAt).toLocaleString("en", {
+              {new Date(order.createdAt).toLocaleString(NEPAL_LOCALE, {
                 dateStyle: "medium",
                 timeStyle: "short",
+                timeZone: NEPAL_TIMEZONE,
               })}
             </p>
           </div>
@@ -78,7 +73,7 @@ export function OrderDetailView({
       <div className="order-detail-grid">
         <section className="checkout-panel">
           <h2>Items</h2>
-          <OrderItems items={order.items} marketCode={marketCode} />
+          <OrderItems currency={order.currency} items={order.items} />
         </section>
         <aside className="checkout-panel">
           <h2>Order summary</h2>
@@ -86,24 +81,39 @@ export function OrderDetailView({
             <div>
               <dt>Subtotal before discounts</dt>
               <dd>
-                {formatMinorUnits(order.subtotalAmountMinor, marketCode)}
+                {formatHistoricalOrderAmount(
+                  order.subtotalAmountMinor,
+                  order.currency,
+                )}
               </dd>
             </div>
             <div>
               <dt>Discounts</dt>
               <dd>
-                −{formatMinorUnits(order.discountAmountMinor, marketCode)}
+                −
+                {formatHistoricalOrderAmount(
+                  order.discountAmountMinor,
+                  order.currency,
+                )}
               </dd>
             </div>
             <div>
               <dt>Delivery fee</dt>
               <dd>
-                {formatMinorUnits(order.shippingAmountMinor, marketCode)}
+                {formatHistoricalOrderAmount(
+                  order.shippingAmountMinor,
+                  order.currency,
+                )}
               </dd>
             </div>
             <div className="checkout-total">
               <dt>Total</dt>
-              <dd>{formatMinorUnits(order.totalAmountMinor, marketCode)}</dd>
+              <dd>
+                {formatHistoricalOrderAmount(
+                  order.totalAmountMinor,
+                  order.currency,
+                )}
+              </dd>
             </div>
           </dl>
           <h2>Payment</h2>
@@ -121,9 +131,10 @@ export function OrderDetailView({
           {payment?.collectedAt ? (
             <p>
               Collected{" "}
-              {new Date(payment.collectedAt).toLocaleString("en", {
+              {new Date(payment.collectedAt).toLocaleString(NEPAL_LOCALE, {
                 dateStyle: "medium",
                 timeStyle: "short",
+                timeZone: NEPAL_TIMEZONE,
               })}
             </p>
           ) : null}
@@ -170,9 +181,10 @@ export function OrderDetailView({
             <li key={entry.id}>
               <strong>{orderStatusLabels[entry.toStatus] ?? entry.toStatus}</strong>
               <span>
-                {new Date(entry.createdAt).toLocaleString("en", {
+                {new Date(entry.createdAt).toLocaleString(NEPAL_LOCALE, {
                   dateStyle: "medium",
                   timeStyle: "short",
+                  timeZone: NEPAL_TIMEZONE,
                 })}
                 {entry.changedBy?.name ? ` · ${entry.changedBy.name}` : ""}
               </span>
