@@ -22,7 +22,7 @@ snapshots, inventory reservations, and Cash on Delivery checkout.
 
 - Next.js App Router with React and TypeScript strict mode
 - Tailwind CSS
-- PostgreSQL with Prisma ORM
+- PostgreSQL (Supabase PostgreSQL) with Prisma ORM 7 and `@prisma/adapter-pg`
 - Better Auth for email/password authentication and persistent sessions
 - Zod for input validation
 - npm
@@ -72,7 +72,7 @@ method.
 
 - Node.js 20.9 or newer
 - npm
-- PostgreSQL for database-backed work
+- A Supabase PostgreSQL project (no local PostgreSQL installation required)
 
 ## Install and run
 
@@ -80,15 +80,25 @@ method.
 npm install
 ```
 
-Copy `.env.example` to `.env` and replace its placeholders with values for your
-environment. In PowerShell:
+Copy `.env.example` to `.env` and replace its placeholders with values from your
+Supabase project. In PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Set `DATABASE_URL` to a PostgreSQL connection string for a database you
-control. Generate a Better Auth secret, for example:
+Obtain two PostgreSQL connection strings from **Supabase Dashboard → Connect**:
+
+- `DATABASE_URL` (**Direct connection** port `5432`, or **Supavisor Session
+  Mode** port `5432` if your network is IPv4-only without the IPv4 add-on). Used
+  exclusively by Prisma CLI migrations (`npx prisma migrate deploy`,
+  `npx prisma migrate status`) and seed scripts (`npm run db:seed`). Never use
+  Transaction Mode port `6543` for migrations.
+- `DATABASE_URL_POOLED` (**Supavisor Transaction Mode** port `6543`). Used at
+  runtime by Next.js server components, server actions, API routes, and Better
+  Auth via `@prisma/adapter-pg` (`pg.Pool`).
+
+Generate a Better Auth secret, for example:
 
 ```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
@@ -96,8 +106,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 
 Set `BETTER_AUTH_SECRET` to the generated value (at least 32 characters) and
 `BETTER_AUTH_URL` to the application's absolute origin, such as
-`http://localhost:3000` for local development. Use HTTPS in production. These
-are server-only variables; do not rename them with the `NEXT_PUBLIC_` prefix.
+`http://localhost:3000` for local development. Use HTTPS in production. Keep all
+database and auth variables server-only — never prefix them with `NEXT_PUBLIC_`.
 
 Start the development server:
 
@@ -107,18 +117,30 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## PostgreSQL and Prisma
+## Supabase PostgreSQL, Prisma 7, and security
 
-1. Install and start PostgreSQL, then create a database named `babycove` and a
-   dedicated application role using your preferred secure process.
-2. Put that database's connection string in `.env` as `DATABASE_URL`.
-3. Generate the Prisma client with `npm run db:generate`.
-4. Validate the schema with `npm run db:validate`.
-5. After reviewing the checked-in migrations and confirming that
-   `DATABASE_URL` targets the intended database, apply them with
-   `npx prisma migrate deploy`.
+1. Create a Supabase project and copy the **Direct / Session Mode** URL into
+   `DATABASE_URL` and the **Transaction Mode** pooler URL into
+   `DATABASE_URL_POOLED` (URL-encoding special characters in the password).
+2. Generate the Prisma client with `npm run db:generate`.
+3. Validate the schema with `npm run db:validate`.
+4. Confirm `DATABASE_URL` targets the intended Supabase database, then apply
+   the checked-in migrations in order with `npx prisma migrate deploy` (do not
+   use `prisma db push` or `prisma migrate reset`).
+5. Verify migration status with `npx prisma migrate status`.
 6. Seed the Nepal (`NP` / `NPR`) market and starter product categories with
    `npm run db:seed`.
+
+### Security notes
+
+- BabyCove uses Prisma ORM 7 and Better Auth exclusively on the server; do not
+  install or expose a browser Supabase service-role key.
+- Disable Supabase's auto-generated public Data API (**Settings → API → Data
+  API**) if the project does not access tables through PostgREST, or enable Row
+  Level Security (RLS) with default-deny policies for `anon`/`authenticated`
+  while verifying that Prisma's database role retains access.
+- Do not enable RLS blindly on Prisma-managed tables without confirming the
+  connecting role bypasses RLS or has matching policies.
 
 The database schema retains market columns and the legacy `INR` enum value in
 PostgreSQL to preserve historical order snapshots and avoid destructive schema

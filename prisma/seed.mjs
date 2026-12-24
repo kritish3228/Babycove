@@ -1,10 +1,14 @@
+import "dotenv/config";
+
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
-  throw new Error("DATABASE_URL must be configured before running the seed.");
+  throw new Error(
+    "DATABASE_URL (Supabase direct or Session Mode connection) must be configured before running the seed.",
+  );
 }
 
 const prisma = new PrismaClient({
