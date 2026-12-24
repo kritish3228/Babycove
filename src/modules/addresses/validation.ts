@@ -73,15 +73,19 @@ export function getAddressSchema(marketCode: string = "NP") {
 
 export type NepalAddressInput = z.infer<typeof nepalAddressSchema>;
 
+export type AddressParseResult =
+  | { success: true; data: NepalAddressInput }
+  | { success: false; error: z.ZodError };
+
 export function parseAddressInput(
   input: unknown,
   marketCode: string = "NP",
-): z.ZodSafeParseResult<NepalAddressInput> {
+): AddressParseResult {
   const parsedMarket = nepalMarketCodeSchema.safeParse(marketCode);
   if (!parsedMarket.success) {
     return {
       success: false,
-      error: new z.ZodError<NepalAddressInput>([
+      error: new z.ZodError([
         {
           code: "custom",
           path: ["marketCode"],
