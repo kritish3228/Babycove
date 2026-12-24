@@ -71,19 +71,24 @@ export function getAddressSchema(marketCode: string = "NP") {
   return nepalAddressSchema;
 }
 
+export type NepalAddressInput = z.infer<typeof nepalAddressSchema>;
+
 export function parseAddressInput(
   input: unknown,
   marketCode: string = "NP",
-) {
+): z.ZodSafeParseResult<NepalAddressInput> {
   const parsedMarket = nepalMarketCodeSchema.safeParse(marketCode);
   if (!parsedMarket.success) {
-    return z
-      .object({
-        marketCode: z.literal("NP", {
-          error: "Only Nepal (NP) addresses are supported.",
-        }),
-      })
-      .safeParse({ marketCode });
+    return {
+      success: false,
+      error: new z.ZodError<NepalAddressInput>([
+        {
+          code: "custom",
+          path: ["marketCode"],
+          message: "Only Nepal (NP) addresses are supported.",
+        },
+      ]),
+    };
   }
 
   return nepalAddressSchema.safeParse(input);

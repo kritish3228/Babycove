@@ -29,7 +29,8 @@ test("validates Nepal address fields and normalizes its phone number", () => {
 });
 
 test("defaults omitted countryCode to NP and normalizes formatted +977 phone numbers", () => {
-  const { countryCode: _omitted, ...withoutCountry } = nepalAddress;
+  const withoutCountry = { ...nepalAddress };
+  delete withoutCountry.countryCode;
   const result = parseAddressInput({
     ...withoutCountry,
     phone: "+977 98-41234567",
